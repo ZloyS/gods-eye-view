@@ -1453,7 +1453,13 @@ swaths add no steps. The sensor's swath is drawn to scale as a strip along
 the ground track with a SENSOR SWATH readout, and a SENSOR button zooms
 to exactly that width when it lies between 1× and the cap; strip, readout
 and SENSOR are hidden while the view is tilted off nadir. Each sensor value
-cites the operator's or agency's own pages for its platform. The arrows tilt the view off nadir in 5° steps
+cites the operator's or agency's own pages for its platform. From 16×, with
+flat imagery on the globe (not Google 3D tiles), every 2 s the view asks the
+base imagery layer for the tiles it will need 5 to 20 s ahead along the
+ground track, at the level matching its ground resolution, at most 12 at a
+time and none twice in a session (`prefetchImageryAhead` in
+`src/ui/cockpitOrbitalView.js`), so the browser has them cached when the
+view arrives. The arrows tilt the view off nadir in 5° steps
 (Up/Down toward north/south, Left/Right toward west/east, each axis to ±45°;
 Shift takes no larger step) from the fixed nadir frame; Home, `0` or NADIR
 return to nadir. While tilted the panel shows `OFF-NADIR N 10° · E 15°` and a
