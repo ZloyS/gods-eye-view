@@ -15,6 +15,8 @@ import CockpitView from './views/CockpitView.vue';
 import ContextView from './views/ContextView.vue';
 import IntelHudView from './views/IntelHudView.vue';
 import {
+  ORBITAL_PREFETCH_INTERVAL_MS,
+  ORBITAL_PREFETCH_MAX_TILES,
   ORBITAL_SETTLE_BLUR_PX,
   ORBITAL_SETTLE_MAX_MS,
   ORBITAL_ZOOM_TRANSITION_MS,
@@ -23,6 +25,7 @@ import {
   orbitalBaseFovRad,
 } from '../cockpitOrbital.js';
 import { vesselCockpitInfo } from '../layers/vessels/cockpitSubject.js';
+import { prefetchImageryAhead } from './cockpitOrbitalView.js';
 import { claimPointer, releasePointer } from '../data/inputOwnership.js';
 
 const ISS = Object.freeze({
@@ -1079,6 +1082,109 @@ test('S does nothing in an orbital view, even with a SENSOR step', async (t) => 
     /SENSOR/,
     'no key hint',
   );
+});
+
+/** A globe draping one Web Mercator imagery layer that records requests. */
+function imageryGlobe(viewer, { requestImage } = {}) {
+  const requests = [];
+  const provider = {
+    tilingScheme: new Cesium.WebMercatorTilingScheme(),
+    tileWidth: 256,
+    maximumLevel: 19,
+    requestImage:
+      requestImage ??
+      ((x, y, level) => {
+        requests.push(`${level}/${x}/${y}`);
+        return Promise.resolve({});
+      }),
+  };
+  viewer.scene.globe = { show: true, tilesLoaded: true };
+  viewer.scene.canvas = { clientWidth: 1600, clientHeight: 900 };
+  viewer.imageryLayers = {
+    length: 1,
+    get: () => ({ show: true, alpha: 1, imageryProvider: provider }),
+  };
+  return { requests, provider };
+}
+
+const WORLDVIEW_ON_TRACK = Object.freeze({ ...WORLDVIEW, groundTrackDeg: 52 });
+
+test('from 16x the imagery ahead of the ground track is pre-loaded', async (t) => {
+  const { cockpit, viewer, store, clock } = await orbitAt(t, {
+    satellite: WORLDVIEW_ON_TRACK,
+  });
+  const { requests } = imageryGlobe(viewer);
+  for (const zoom of [2, 4, 8]) {
+    press(cockpit, '+');
+    assert.equal(store.orbital.zoom, zoom);
+    clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+    cockpit.update();
+  }
+  assert.deepEqual(requests, [], 'nothing below 16x');
+  press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 16);
+  clock.advance(16);
+  cockpit.update();
+  assert.ok(requests.length > 0, 'tiles ahead are asked for');
+  assert.ok(requests.length <= ORBITAL_PREFETCH_MAX_TILES, 'bounded');
+  assert.equal(new Set(requests.map((key) => key.split('/')[0])).size, 1);
+  const first = requests.length;
+  // Not again until the interval has passed, and never the same tile twice.
+  clock.advance(16);
+  cockpit.update();
+  assert.equal(requests.length, first);
+  clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+  cockpit.update();
+  assert.equal(new Set(requests).size, requests.length, 'no repeats');
+  // A tighter zoom needs a finer level.
+  press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 32);
+  clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+  cockpit.update();
+  const levels = requests.map((key) => Number(key.split('/')[0]));
+  assert.equal(levels.at(-1), levels[0] + 1);
+  // Back below 16x, and after the exit: no more work.
+  const before = requests.length;
+  press(cockpit, '-');
+  press(cockpit, '-');
+  assert.equal(store.orbital.zoom, 8);
+  clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+  cockpit.update();
+  assert.equal(requests.length, before, 'stops below 16x');
+  press(cockpit, '+');
+  cockpit.exit();
+  clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+  cockpit.update();
+  assert.equal(
+    prefetchImageryAhead.call(cockpit, WORLDVIEW_ON_TRACK, Infinity),
+    0,
+  );
+  assert.equal(requests.length, before, 'stops after the exit');
+});
+
+test('the pre-load skips a hidden globe and a provider that cannot fetch', async (t) => {
+  const { cockpit, viewer, store, clock } = await orbitAt(t, {
+    satellite: WORLDVIEW_ON_TRACK,
+  });
+  const { requests, provider } = imageryGlobe(viewer);
+  for (let i = 0; i < 4; i += 1) press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 16);
+  // Google 3D tiles drawn, the globe hidden: nothing to pre-load.
+  viewer.scene.globe.show = false;
+  clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+  cockpit.update();
+  assert.deepEqual(requests, []);
+  viewer.scene.globe.show = true;
+  // No requestImage, or one that throws: no error, nothing remembered.
+  delete provider.requestImage;
+  clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+  assert.doesNotThrow(() => cockpit.update());
+  provider.requestImage = () => {
+    throw new Error('offline');
+  };
+  clock.advance(ORBITAL_PREFETCH_INTERVAL_MS);
+  assert.doesNotThrow(() => cockpit.update());
+  assert.equal(store.orbital.zoom, 16, 'the view carries on');
 });
 
 test('an unconfirmed sensor swath is drawn but adds no zoom steps', async (t) => {

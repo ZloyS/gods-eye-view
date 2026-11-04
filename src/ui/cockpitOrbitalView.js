@@ -2,12 +2,17 @@
 import { formatNumber, msg, t } from '../i18n/index.js';
 import {
   ORBITAL_DEFAULT_ZOOM,
+  ORBITAL_PREFETCH_INTERVAL_MS,
+  ORBITAL_PREFETCH_MAX_TILES,
+  ORBITAL_PREFETCH_MIN_ZOOM,
   ORBITAL_SETTLE_BLUR_PX,
   ORBITAL_ZOOM_LADDER,
   ORBITAL_ZOOM_TRANSITION_MS,
   cesiumFrustumFovRad,
   footprintWidthKm,
   fovForZoom,
+  groundTrackAhead,
+  imageryLevelForView,
   interpolateZoomFov,
   nadirOrientation,
   nextOrbitalZoom,
@@ -17,6 +22,7 @@ import {
   previousOrbitalZoom,
   sensorStripFraction,
   sensorSwathZoom,
+  tilesForPoints,
   wheelZoomStep,
   zoomSettleHolding,
   zoomTransitionState,
@@ -70,6 +76,10 @@ export function beginOrbital() {
     zoom: ORBITAL_DEFAULT_ZOOM,
     // Wheel scrolling summed toward the next zoom step (wheelZoomStep).
     wheel: null,
+    // Imagery pre-loaded ahead of the ground track from 16x: when it last
+    // looked ahead, and the tiles already asked for (oldest first).
+    prefetchMs: -Infinity,
+    prefetched: new Set(),
     // A zoom step in flight: the magnification it started from and when.
     transition: null,
     previousUp: null,
@@ -331,6 +341,100 @@ export function updateOrbital(nowMs) {
     this.lastContextUpdateMs = nowMs;
     updateOrbitalContext.call(this, info, nowMs);
   }
+  prefetchImageryAhead.call(this, info, nowMs);
+}
+
+/** Tiles remembered as asked for in one orbital session. */
+const PREFETCH_MEMORY = 512;
+
+/**
+ * From 16x the view is 10 to 40 km wide while the ground track moves about
+ * 7 km/s, so the imagery under it arrives late. Every
+ * ORBITAL_PREFETCH_INTERVAL_MS ask the globe's base imagery for the tiles
+ * the view will need 5 to 20 s ahead (`groundTrackAhead`), at the level
+ * that matches its ground resolution, so the browser has them cached when
+ * the view gets there. At most ORBITAL_PREFETCH_MAX_TILES a time, none
+ * asked twice in a session; nothing below 16x, after the exit, or with the
+ * globe hidden (Google 3D tiles drawn instead).
+ * @returns {number} The tiles asked for.
+ */
+export function prefetchImageryAhead(info, nowMs) {
+  const state = this.orbital;
+  if (!state || !(state.zoom >= ORBITAL_PREFETCH_MIN_ZOOM)) return 0;
+  if (nowMs - state.prefetchMs < ORBITAL_PREFETCH_INTERVAL_MS) return 0;
+  state.prefetchMs = nowMs;
+  try {
+    const globe = this.viewer.scene?.globe;
+    if (!globe || globe.show === false) return 0;
+    const provider = baseImageryProvider(this.viewer);
+    if (!provider) return 0;
+    const fov = fovForZoom(orbitalBaseFovRad(info.altitudeM), state.zoom);
+    const viewKm = footprintWidthKm(
+      info.altitudeM,
+      fov,
+      viewAspect(this.viewer),
+    );
+    const canvas = this.viewer.scene?.canvas;
+    const level = imageryLevelForView(provider.tilingScheme, {
+      viewKm,
+      widthPx: canvas?.clientWidth || canvas?.width,
+      latitudeDeg: info.latitude,
+      tileWidthPx: provider.tileWidth,
+      minimumLevel: provider.minimumLevel,
+      maximumLevel: provider.maximumLevel,
+    });
+    if (level === null) return 0;
+    const memory = state.prefetched;
+    const tiles = tilesForPoints(
+      provider.tilingScheme,
+      groundTrackAhead(info, viewKm),
+      level,
+      {
+        maxTiles: ORBITAL_PREFETCH_MAX_TILES,
+        skip: (key) => memory.has(key),
+      },
+    );
+    let asked = 0;
+    for (const tile of tiles) {
+      let pending;
+      try {
+        pending = provider.requestImage(tile.x, tile.y, tile.level);
+      } catch {
+        continue;
+      }
+      // A provider that declines now (throttled) is asked again later.
+      if (!pending) continue;
+      Promise.resolve(pending).catch(() => {});
+      memory.add(tile.key);
+      if (memory.size > PREFETCH_MEMORY)
+        memory.delete(memory.values().next().value);
+      asked += 1;
+    }
+    return asked;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * The provider of the lowest shown imagery layer, the base map the globe
+ * drapes, when it can be asked for a tile; else null.
+ */
+function baseImageryProvider(viewer) {
+  const layers = viewer.imageryLayers ?? viewer.scene?.imageryLayers;
+  const count = Number.isInteger(layers?.length) ? layers.length : 0;
+  for (let i = 0; i < count; i += 1) {
+    const layer = layers.get(i);
+    if (!layer || layer.show === false || layer.alpha === 0) continue;
+    const provider = layer.imageryProvider;
+    if (
+      typeof provider?.requestImage === 'function' &&
+      typeof provider.tilingScheme?.positionToTileXY === 'function'
+    )
+      return provider;
+    return null;
+  }
+  return null;
 }
 
 /**

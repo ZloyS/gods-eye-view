@@ -26,7 +26,16 @@ import {
   zoomTransitionBlurPx,
   zoomTransitionProgress,
   zoomTransitionState,
+  ORBITAL_PREFETCH_ACROSS,
+  ORBITAL_PREFETCH_LEAD_S,
+  ORBITAL_PREFETCH_MAX_TILES,
+  destinationPoint,
+  groundTrackAhead,
+  imageryLevelForView,
+  tilesForPoints,
 } from './cockpitOrbital.js';
+import * as Cesium from 'cesium';
+import { greatCircleKm } from './geoDistance.js';
 
 const RAD = Math.PI / 180;
 const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
@@ -388,4 +397,117 @@ test('a partial scroll does not carry over into a later gesture', () => {
     1000 + ORBITAL_WHEEL_GESTURE_GAP_MS + 60_000,
   );
   assert.equal(r.step, 0);
+});
+
+// ── imagery pre-load ahead of the ground track ─────────────────────────
+
+const PASS = Object.freeze({
+  latitude: 30,
+  longitude: -97,
+  groundTrackDeg: 45,
+  velocityMps: 7_600,
+  altitudeM: 500_000,
+});
+
+test('destinationPoint walks a great circle along a bearing', () => {
+  const east = destinationPoint(0, 179.9, 90, 111_195 * 0.2);
+  assert.ok(Math.abs(east.lat) < 1e-9);
+  assert.ok(Math.abs(east.lon - -179.9) < 1e-3, 'wraps the antimeridian');
+  const north = destinationPoint(10, 20, 0, 50_000);
+  assert.ok(Math.abs(greatCircleKm({ lat: 10, lon: 20 }, north) - 50) < 0.1);
+  assert.ok(north.lat > 10 && Math.abs(north.lon - 20) < 1e-9);
+});
+
+test('the points ahead run along the ground track at ground speed', () => {
+  const points = groundTrackAhead(PASS, 20);
+  const across = ORBITAL_PREFETCH_ACROSS.length;
+  assert.equal(points.length, ORBITAL_PREFETCH_LEAD_S.length * across);
+  // Ground speed is the orbital speed scaled to the surface: ~7.0 km/s.
+  const groundKmPerS = (7.6 * 6371) / (6371 + 500);
+  const start = { lat: PASS.latitude, lon: PASS.longitude };
+  ORBITAL_PREFETCH_LEAD_S.forEach((seconds, i) => {
+    const centre = points[i * across];
+    const km = greatCircleKm(start, centre);
+    assert.ok(Math.abs(km - groundKmPerS * seconds) < 0.5, `${seconds} s`);
+    // North-east of the start, on a 45° track.
+    assert.ok(centre.lat > PASS.latitude && centre.lon > PASS.longitude);
+    // The side points sit a third of the view off the centre line.
+    for (const side of points.slice(i * across + 1, (i + 1) * across))
+      assert.ok(Math.abs(greatCircleKm(centre, side) - 20 / 3) < 0.05);
+  });
+  assert.deepEqual(groundTrackAhead({ ...PASS, groundTrackDeg: null }, 20), []);
+  assert.deepEqual(groundTrackAhead(PASS, null), []);
+});
+
+test("the tile level matches the view's ground resolution", () => {
+  const mercator = new Cesium.WebMercatorTilingScheme();
+  // 20 km over 1,000 px is 20 m/px; at the equator a level-13 tile is
+  // ~19 m/px, the coarsest at least that sharp.
+  const level = imageryLevelForView(mercator, {
+    viewKm: 20,
+    widthPx: 1000,
+    latitudeDeg: 0,
+  });
+  assert.equal(level, 13);
+  // Twice the zoom, one level finer; clamped to the provider's levels.
+  assert.equal(
+    imageryLevelForView(mercator, {
+      viewKm: 10,
+      widthPx: 1000,
+      latitudeDeg: 0,
+    }),
+    14,
+  );
+  assert.equal(
+    imageryLevelForView(mercator, {
+      viewKm: 10,
+      widthPx: 1000,
+      latitudeDeg: 0,
+      maximumLevel: 12,
+    }),
+    12,
+  );
+  // A geographic scheme starts from two root tiles: one level coarser.
+  assert.equal(
+    imageryLevelForView(new Cesium.GeographicTilingScheme(), {
+      viewKm: 20,
+      widthPx: 1000,
+      latitudeDeg: 0,
+    }),
+    12,
+  );
+  assert.equal(
+    imageryLevelForView(mercator, { viewKm: 20, widthPx: 0, latitudeDeg: 0 }),
+    null,
+  );
+});
+
+test('the tiles ahead are the ones the points fall in, bounded and new', () => {
+  const mercator = new Cesium.WebMercatorTilingScheme();
+  const points = groundTrackAhead(PASS, 20);
+  const tiles = tilesForPoints(mercator, points, 13);
+  assert.ok(tiles.length > 0 && tiles.length <= ORBITAL_PREFETCH_MAX_TILES);
+  assert.equal(new Set(tiles.map((tile) => tile.key)).size, tiles.length);
+  // Each tile holds its point: the first is the centre line 5 s ahead.
+  const first = mercator.tileXYToRectangle(tiles[0].x, tiles[0].y, 13);
+  assert.ok(
+    Cesium.Rectangle.contains(
+      first,
+      Cesium.Cartographic.fromDegrees(points[0].lon, points[0].lat),
+    ),
+  );
+  // Ahead along a north-east track: rows north (smaller y), columns east.
+  const here = mercator.positionToTileXY(
+    Cesium.Cartographic.fromDegrees(PASS.longitude, PASS.latitude),
+    13,
+  );
+  assert.ok(tiles.every((tile) => tile.x >= here.x && tile.y <= here.y));
+  // Bounded, and a tile already asked for is skipped.
+  assert.equal(tilesForPoints(mercator, points, 15, { maxTiles: 3 }).length, 3);
+  const asked = new Set(tiles.map((tile) => tile.key));
+  assert.deepEqual(
+    tilesForPoints(mercator, points, 13, { skip: (key) => asked.has(key) }),
+    [],
+  );
+  assert.deepEqual(tilesForPoints({}, points, 13), []);
 });
