@@ -3249,6 +3249,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "FAIXA DO SENSOR {value} KM",
+  "SENSOR SWATH ≈ {value} KM": "FAIXA DO SENSOR ≈ {value} KM",
   "SENSOR": "SENSOR",
   "Zoom to the imaging sensor swath": "Aproximar até a faixa do sensor de imagem",
   "<1 H OLD": "HÁ <1 H",

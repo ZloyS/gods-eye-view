@@ -3325,6 +3325,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "ПОЛОСА СЕНСОРА {value} КМ",
+  "SENSOR SWATH ≈ {value} KM": "ПОЛОСА СЕНСОРА ≈ {value} КМ",
   "SENSOR": "СЕНСОР",
   "Zoom to the imaging sensor swath": "Приблизить до полосы съёмочного сенсора",
   "<1 H OLD": "<1 Ч НАЗАД",

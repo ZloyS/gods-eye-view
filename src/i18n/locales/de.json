@@ -3173,6 +3173,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "SENSORSTREIFEN {value} KM",
+  "SENSOR SWATH ≈ {value} KM": "SENSORSTREIFEN ≈ {value} KM",
   "SENSOR": "SENSOR",
   "Zoom to the imaging sensor swath": "Auf den Streifen des Bildsensors zoomen",
   "<1 H OLD": "<1 STD ALT",

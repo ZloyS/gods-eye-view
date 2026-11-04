@@ -3249,6 +3249,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "STRISCIATA SENSORE {value} KM",
+  "SENSOR SWATH ≈ {value} KM": "STRISCIATA SENSORE ≈ {value} KM",
   "SENSOR": "SENSORE",
   "Zoom to the imaging sensor swath": "Zoom sulla strisciata del sensore di ripresa",
   "<1 H OLD": "<1 H FA",

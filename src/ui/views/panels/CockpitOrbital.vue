@@ -66,8 +66,9 @@ const atWidest = computed(() => zoom.value <= Math.min(...zoomSteps.value));
 const atTightest = computed(() => zoom.value >= maxZoom.value);
 
 // The imaging sensor's swath: a strip drawn to scale across the view, its
-// width as a readout, and the SENSOR step that zooms the view to it. All are
-// hidden while the view is tilted off nadir, as the swath readout is.
+// width as a readout, and the SENSOR step that zooms the view to it. Off
+// nadir the strip stays, the readout scales as the view's swath does (≈),
+// and the SENSOR step, a nadir framing, is hidden.
 const sensor = computed(() => orbital.value?.sensor || null);
 // Track-up turns the frame to the ground track; north's pointer turns back.
 const trackUp = computed(() => orbital.value?.trackUp === true);
@@ -93,14 +94,25 @@ const sensorStripStyle = computed(() => {
 });
 const sensorText = computed(() => {
   const km = sensor.value?.swathKm;
-  if (!finite(km) || !finite(orbital.value?.footprintKm)) return '';
+  if (!finite(km)) return '';
+  const look = orbital.value?.look;
+  if (look?.offset === true) {
+    const scale = look.swathScale;
+    if (!finite(scale)) return '';
+    return t('SENSOR SWATH ≈ {value} KM', {
+      value: formatNumber(km * scale, { maximumFractionDigits: 1 }),
+    });
+  }
   // As published: 13.1 km, 185 km.
   return t('SENSOR SWATH {value} KM', {
     value: formatNumber(km, { maximumFractionDigits: 1 }),
   });
 });
 const sensorStepShown = computed(
-  () => finite(sensor.value?.zoom) && finite(orbital.value?.footprintKm),
+  () =>
+    finite(sensor.value?.zoom) &&
+    finite(orbital.value?.footprintKm) &&
+    orbital.value?.look?.offset !== true,
 );
 
 // A focused control that turns off (a zoom button at the end of its range,

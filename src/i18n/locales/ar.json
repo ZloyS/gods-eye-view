@@ -3477,6 +3477,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "عرض نطاق المستشعر {value} كم",
+  "SENSOR SWATH ≈ {value} KM": "عرض نطاق المستشعر ≈ {value} كم",
   "SENSOR": "المستشعر",
   "Zoom to the imaging sensor swath": "التكبير إلى نطاق مستشعر التصوير",
   "<1 H OLD": "قبل أقل من ساعة",

@@ -549,9 +549,9 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
         : {
             label: info.sensor?.label ?? null,
             swathKm,
-            stripFraction: offset
-              ? null
-              : sensorStripFraction(swathKm, footprintKm),
+            // Off nadir the view and the swath widen alike: the strip
+            // keeps its share of the frame.
+            stripFraction: sensorStripFraction(swathKm, footprintKm),
             zoom: sensorSwathZoom(info.altitudeM, swathKm, aspect, maxZoom),
           },
     transition: { ...transition },

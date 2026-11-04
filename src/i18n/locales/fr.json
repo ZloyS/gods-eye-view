@@ -3249,6 +3249,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "FAUCHÉE CAPTEUR {value} KM",
+  "SENSOR SWATH ≈ {value} KM": "FAUCHÉE CAPTEUR ≈ {value} KM",
   "SENSOR": "CAPTEUR",
   "Zoom to the imaging sensor swath": "Zoomer sur la fauchée du capteur imageur",
   "<1 H OLD": "IL Y A <1 H",

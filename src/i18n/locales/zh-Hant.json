@@ -3097,6 +3097,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "感測器幅寬 {value} km",
+  "SENSOR SWATH ≈ {value} KM": "感測器幅寬 ≈ {value} km",
   "SENSOR": "感測器",
   "Zoom to the imaging sensor swath": "縮放到成像感測器幅寬",
   "<1 H OLD": "不到1小時前",

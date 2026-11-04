@@ -3249,6 +3249,7 @@
   "STARLINK ···": "STARLINK ···",
   "STARLINK ✕": "STARLINK ✕",
   "SENSOR SWATH {value} KM": "BARRIDO DEL SENSOR {value} KM",
+  "SENSOR SWATH ≈ {value} KM": "BARRIDO DEL SENSOR ≈ {value} KM",
   "SENSOR": "SENSOR",
   "Zoom to the imaging sensor swath": "Ampliar al barrido del sensor de imagen",
   "<1 H OLD": "HACE <1 H",

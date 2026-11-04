@@ -1086,6 +1086,37 @@ test("the SENSOR step frames a wide sensor's swath", async (t) => {
   assert.equal(store.orbital.zoom, zoom, 'the button takes it again');
 });
 
+test('off nadir the sensor strip stays and its swath reads approximate', async (t) => {
+  const { $, cockpit, store } = await orbitAt(t, { satellite: LANDSAT });
+  await settle();
+  assert.equal(
+    $('.cockpit-orbital-sensor-swath').textContent,
+    'SENSOR SWATH 185 KM',
+  );
+  const nadirWidth = $('.cockpit-orbital-sensor-strip').style.width;
+  press(cockpit, 'ArrowRight');
+  press(cockpit, 'ArrowRight');
+  await settle();
+  assert.equal(store.orbital.look.offset, true);
+  // Across the frame by 10°: 185 km / cos² 10° ≈ 190.8 km.
+  const text = $('.cockpit-orbital-sensor-swath').textContent;
+  const km = Number(text.match(/^SENSOR SWATH ≈ ([\d.]+) KM$/)[1]);
+  assert.ok(Math.abs(km - 185 / Math.cos((10 * Math.PI) / 180) ** 2) < 0.1);
+  assert.equal(
+    $('.cockpit-orbital-sensor-strip').style.width,
+    nadirWidth,
+    'the strip keeps its share of the view',
+  );
+  assert.equal($('#cockpit-orbital-sensor'), null, 'no SENSOR step tilted');
+  press(cockpit, 'Home');
+  await settle();
+  assert.equal(
+    $('.cockpit-orbital-sensor-swath').textContent,
+    'SENSOR SWATH 185 KM',
+  );
+  assert.ok($('#cockpit-orbital-sensor'));
+});
+
 test('S does nothing in an orbital view, even with a SENSOR step', async (t) => {
   const { $, cockpit, store } = await orbitAt(t, { satellite: LANDSAT });
   await settle();
