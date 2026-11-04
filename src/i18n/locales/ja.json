@@ -811,6 +811,8 @@
   "SUB-SATELLITE POINT": "衛星直下点",
   "NORTH UP": "ノースアップ",
   "CURRENTLY OVER": "現在の上空",
+  "{division}, {country}": "{division}、{country}",
+  "{region} · near {place}": "{region} · {place}付近",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "元期 {time}",
   "TLE": "TLE",

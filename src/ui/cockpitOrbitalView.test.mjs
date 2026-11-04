@@ -921,6 +921,43 @@ test('orbit publishes the place below and who owns the satellite', async (t) => 
   assert.equal(store.orbital, null);
 });
 
+test('from 8x the place lookup asks for the populated place in view', async (t) => {
+  const clock = manualClock(t);
+  const { cockpit, store } = fixture(t);
+  const asked = [];
+  cockpit.services.placeBelow = async (lat, lon, options) => {
+    asked.push(options?.nearKm ?? null);
+    return {
+      kind: 'country',
+      name: 'United States',
+      countryCode: 'US',
+      division: 'Texas',
+      near: options?.nearKm ? 'Austin' : null,
+    };
+  };
+  assert.equal(cockpit.enter(), true);
+  await settle();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(asked, [null], 'no city at 1x');
+  press(cockpit, '+');
+  press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 4);
+  clock.advance(100);
+  cockpit.update();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(asked, [null], 'below 8x nothing new to ask');
+  press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 8);
+  // The next HUD beat asks at once, without waiting out the 2 s gate.
+  clock.advance(100);
+  cockpit.update();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(asked.length, 2);
+  near(asked[1], store.orbital.footprintKm / 2, 'half the view', 1e-6);
+  await settle();
+  assert.equal(store.orbital.place.near, 'Austin');
+});
+
 test('a place that lands after the exit is dropped', async (t) => {
   const { cockpit, store } = fixture(t);
   let answer;

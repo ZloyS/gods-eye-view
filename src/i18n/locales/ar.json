@@ -810,6 +810,8 @@
   "SUB-SATELLITE POINT": "نقطة تحت القمر الصناعي",
   "NORTH UP": "الشمال للأعلى",
   "CURRENTLY OVER": "يحلّق الآن فوق",
+  "{division}, {country}": "{division}، {country}",
+  "{region} · near {place}": "{region} · قرب {place}",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "الحقبة {time}",
   "TLE": "TLE",

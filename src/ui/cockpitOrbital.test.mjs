@@ -163,6 +163,21 @@ test('the place below shows at the top once known', async (t) => {
   await nextTick();
   assert.match(f.text('#cockpit-orbital-over'), /^CURRENTLY OVER/);
   assert.equal(over(), 'France');
+  // The division as Natural Earth names it, the country localized.
+  const sichuan = {
+    kind: 'country',
+    name: 'China',
+    countryCode: 'CN',
+    division: 'Sichuan',
+    near: null,
+  };
+  f.store.publishOrbital({ ...VIEW, place: sichuan });
+  await nextTick();
+  assert.equal(over(), 'Sichuan, China');
+  // From 8x, the populated place in view.
+  f.store.publishOrbital({ ...VIEW, place: { ...sichuan, near: 'Chengdu' } });
+  await nextTick();
+  assert.equal(over(), 'Sichuan, China · near Chengdu');
   f.store.publishOrbital({
     ...VIEW,
     place: { kind: 'sea', name: 'Caspian Sea', countryCode: null },

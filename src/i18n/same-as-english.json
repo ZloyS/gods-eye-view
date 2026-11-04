@@ -209,6 +209,7 @@
     "{county} County",
     "{direction} {angle}°",
     "{direction} · {elevation}",
+    "{division}, {country}",
     "{source} HTTP {status}",
     "{speed} kn",
     "{type}  SPD: {speed}  HDG: {heading}",
@@ -351,6 +352,7 @@
     "voice|ERROR",
     "{direction} {angle}°",
     "{direction} · {elevation}",
+    "{division}, {country}",
     "{rate} msg/s",
     "{speed} kn",
     "{type}  SPD: {speed}  HDG: {heading}",
@@ -541,6 +543,7 @@
     "{count} messages",
     "{direction} {angle}°",
     "{direction} · {elevation}",
+    "{division}, {country}",
     "{n} cyclones",
     "{n} satellites",
     "{rate} msg/s",
@@ -721,6 +724,7 @@
     "{count} scenes",
     "{direction} {angle}°",
     "{direction} · {elevation}",
+    "{division}, {country}",
     "{rate} msg/s",
     "{scene} / {pack}: {status}. File: {path}. {attribution} · {license}",
     "{source} HTTP {status}",
@@ -925,6 +929,7 @@
     "view band|GLOBAL",
     "{direction} {angle}°",
     "{direction} · {elevation}",
+    "{division}, {country}",
     "{rate} msg/s",
     "{type}  SPD: {speed}  HDG: {heading}",
     "{value} KM",
@@ -956,7 +961,8 @@
     "VS",
     "WHOT/BHOT",
     "{direction} {angle}°",
-    "{direction} · {elevation}"
+    "{direction} · {elevation}",
+    "{division}, {country}"
   ],
   "uk": [
     "AIS: --",
@@ -976,7 +982,8 @@
     "TLE",
     "WHOT/BHOT",
     "{direction} {angle}°",
-    "{direction} · {elevation}"
+    "{direction} · {elevation}",
+    "{division}, {country}"
   ],
   "zh-CN": [
     "1090 MHz",

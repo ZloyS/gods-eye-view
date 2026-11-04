@@ -849,6 +849,8 @@
   "SUB-SATELLITE POINT": "ПІДСУПУТНИКОВА ТОЧКА",
   "NORTH UP": "ПІВНІЧ УГОРІ",
   "CURRENTLY OVER": "ЗАРАЗ НАД",
+  "{division}, {country}": "{division}, {country}",
+  "{region} · near {place}": "{region} · поблизу: {place}",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "ЕПОХА {time}",
   "TLE": "TLE",

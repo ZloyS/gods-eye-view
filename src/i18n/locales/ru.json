@@ -197,6 +197,8 @@
   "SUB-SATELLITE POINT": "ПОДСПУТНИКОВАЯ ТОЧКА",
   "NORTH UP": "СЕВЕР ВВЕРХУ",
   "CURRENTLY OVER": "СЕЙЧАС НАД",
+  "{division}, {country}": "{division}, {country}",
+  "{region} · near {place}": "{region} · поблизости: {place}",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "ЭПОХА {time}",
   "TLE": "TLE",

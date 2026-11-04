@@ -783,6 +783,8 @@
   "SUB-SATELLITE POINT": "星下點",
   "NORTH UP": "北向上",
   "CURRENTLY OVER": "目前上空",
+  "{division}, {country}": "{division}，{country}",
+  "{region} · near {place}": "{region} · {place}附近",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "曆元 {time}",
   "TLE": "TLE",

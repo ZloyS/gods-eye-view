@@ -147,16 +147,26 @@ const swathText = computed(() => {
 });
 
 // What the sub-satellite point is over: nothing until the first lookup
-// lands; a country in the reader's language; at sea the Natural Earth name.
+// lands; on land the division as Natural Earth names it and the country in
+// the reader's language, with the populated place in view from 8x; at sea
+// the Natural Earth name.
 const placeText = computed(() => {
   const place = orbital.value?.place;
   if (place === undefined) return '';
   // No feature holds the point (a gap at a simplified coastline): say
   // nothing rather than call land open ocean.
   if (!place) return '';
-  if (place.kind === 'country' && place.countryCode)
-    return regionName(place.countryCode, getLocale()) || place.name;
-  return place.name || '';
+  if (place.kind !== 'country') return place.name || '';
+  const country =
+    (place.countryCode && regionName(place.countryCode, getLocale())) ||
+    place.name ||
+    '';
+  const region = place.division
+    ? t('{division}, {country}', { division: place.division, country })
+    : country;
+  return place.near
+    ? t('{region} · near {place}', { region, place: place.near })
+    : region;
 });
 
 // The owner's flag, or a text badge for an owner without one.

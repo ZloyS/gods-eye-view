@@ -837,6 +837,8 @@
   "SUB-SATELLITE POINT": "POINT SUBSATELLITE",
   "NORTH UP": "NORD EN HAUT",
   "CURRENTLY OVER": "SURVOL ACTUEL",
+  "{division}, {country}": "{division}, {country}",
+  "{region} · near {place}": "{region} · près de {place}",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "ÉPOQUE {time}",
   "TLE": "TLE",

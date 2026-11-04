@@ -1,13 +1,18 @@
 /**
- * What a ground point is over, offline: the country on land (Natural Earth
- * admin-0), else the smallest named sea, gulf, strait, channel, sound or bay,
- * else the ocean (`marine.json` carries the seven oceans). Bays narrower than
- * a satellite frame cares about — fjords, lagoons, inlets, reefs and rivers —
- * are skipped, so a pass reads "Bay of Bengal", not a harbour.
+ * What a ground point is over, offline: on land the country (Natural Earth
+ * admin-0) and its first-level division (admin-1: "Sichuan, China"), plus,
+ * when asked for a radius, the most prominent populated place within it
+ * ("near Chengdu"); else the smallest named sea, gulf, strait, channel,
+ * sound or bay, else the ocean (`marine.json` carries the seven oceans).
+ * Bays narrower than a satellite frame cares about — fjords, lagoons,
+ * inlets, reefs and rivers — are skipped, so a pass reads "Bay of Bengal",
+ * not a harbour.
  *
- * PURE data module: no Cesium, node-testable. The two packs load lazily on
- * the first lookup and are indexed once (rings decoded, boxes computed); a
- * failed load is retried later (see `createRetryableLoader`). No network.
+ * PURE data module: no Cesium, node-testable. Each pack loads lazily on the
+ * first lookup that needs it (divisions on the first land hit, places on the
+ * first radius) and is indexed once; a country's division rings are decoded
+ * the first time a point falls inside it. A failed load is retried later
+ * (see `createRetryableLoader`). No network.
  */
 
 import { loadBundledJson } from './bundledJson.js';
@@ -31,7 +36,36 @@ const PACKS = {
     import.meta.url,
   ),
   marine: new URL('./local_data/natural_earth/marine.json', import.meta.url),
+  divisions: new URL(
+    './local_data/natural_earth/states_provinces.json',
+    import.meta.url,
+  ),
+  places: new URL(
+    './local_data/natural_earth/populated_places.json',
+    import.meta.url,
+  ),
 };
+
+/** Test seam: count pack loads (lazy-loading contract). */
+export const placePackLoads = { divisions: 0, places: 0 };
+
+/** The zoom from which the view names the populated place it shows. */
+export const NEAR_PLACE_MIN_ZOOM = 8;
+
+/**
+ * How far from the sub-satellite point a populated place may lie and still
+ * be named: half the view's width from NEAR_PLACE_MIN_ZOOM on, so the place
+ * is in the picture; null below it or without a width.
+ * @param {number} zoom Optical zoom.
+ * @param {number} footprintKm The view's ground width, km.
+ * @returns {number|null}
+ */
+export function nearPlaceRadiusKm(zoom, footprintKm) {
+  if (!(zoom >= NEAR_PLACE_MIN_ZOOM)) return null;
+  return Number.isFinite(footprintKm) && footprintKm > 0
+    ? footprintKm / 2
+    : null;
+}
 
 /** Shortest wait between two lookups, ms. */
 export const PLACE_LOOKUP_MIN_MS = 2000;
@@ -108,15 +142,98 @@ const loadPlaces = createRetryableLoader(async () => {
   return { land, water };
 });
 
+/** Divisions grouped by country code; rings decoded per country on demand. */
+const loadDivisions = createRetryableLoader(async () => {
+  placePackLoads.divisions += 1;
+  const pack = await loadBundledJson(PACKS.divisions);
+  const decimals = pack.meta?.decimals ?? 3;
+  const byCountry = new Map();
+  for (const feature of pack.features || []) {
+    if (!feature.name || !/^[A-Z]{2}$/.test(feature.iso2 || '')) continue;
+    const list = byCountry.get(feature.iso2) || [];
+    list.push({ feature, decimals: feature.d ?? decimals });
+    byCountry.set(feature.iso2, list);
+  }
+  return { byCountry, decoded: new Map() };
+});
+
+/** The first-level division holding a point inside country `code`, or null. */
+async function divisionAt(code, lat, lon) {
+  if (!code) return null;
+  const { byCountry, decoded } = await loadDivisions();
+  let units = decoded.get(code);
+  if (!units) {
+    units = (byCountry.get(code) || []).map(({ feature, decimals }) => {
+      const parts = (feature.polygons || []).map((part) =>
+        part.map((ring) => decodeRing(ring, decimals)),
+      );
+      return { name: feature.name, parts, box: boxOf(parts) };
+    });
+    decoded.set(code, units);
+  }
+  for (const unit of units)
+    if (inBox(unit.box, lat, lon) && containsAnchor(unit.parts, lat, lon))
+      return unit.name;
+  return null;
+}
+
+const loadPopulatedPlaces = createRetryableLoader(async () => {
+  placePackLoads.places += 1;
+  const pack = await loadBundledJson(PACKS.places);
+  return (pack.places || []).filter(
+    (row) =>
+      Array.isArray(row) &&
+      row[0] &&
+      Number.isFinite(row[1]) &&
+      Number.isFinite(row[2]),
+  );
+});
+
+/**
+ * The most prominent populated place within `radiusKm` of a point (lowest
+ * Natural Earth scalerank, then the larger population class, then the
+ * nearer), or null.
+ * @returns {Promise<string|null>}
+ */
+export async function nearPlace(lat, lon, radiusKm) {
+  if (!(radiusKm > 0) || !Number.isFinite(lat) || !Number.isFinite(lon))
+    return null;
+  const places = await loadPopulatedPlaces();
+  const latSpan = radiusKm / 111;
+  const cosLat = Math.cos((lat * Math.PI) / 180);
+  const lonSpan = cosLat > 0.01 ? latSpan / cosLat : 360;
+  let best = null;
+  for (const [name, pLat, pLon, scalerank, rankMax] of places) {
+    if (Math.abs(pLat - lat) > latSpan) continue;
+    const dLon = Math.abs(((((pLon - lon + 180) % 360) + 360) % 360) - 180);
+    if (dLon > lonSpan) continue;
+    const km = greatCircleKm({ lat, lon }, { lat: pLat, lon: pLon });
+    if (km > radiusKm) continue;
+    if (
+      !best ||
+      scalerank < best.scalerank ||
+      (scalerank === best.scalerank &&
+        (rankMax > best.rankMax || (rankMax === best.rankMax && km < best.km)))
+    )
+      best = { name, scalerank, rankMax, km };
+  }
+  return best ? best.name : null;
+}
+
 /**
  * The place under a ground point.
  * @param {number} latitude Degrees.
  * @param {number} longitude Degrees, any wrap.
+ * @param {{nearKm?: number|null}} [options] On land, also name the most
+ *   prominent populated place within this radius (`nearPlaceRadiusKm`).
  * @returns {Promise<{kind: 'country'|'sea'|'ocean', name: string,
- *   countryCode: string|null}|null>} Null when no feature holds the point
- *   (a coastline gap left by the packs' simplification) or it is invalid.
+ *   countryCode: string|null, division?: string|null,
+ *   near?: string|null}|null>} A country carries its first-level `division`
+ *   and the `near` place (each null when none); a sea or ocean neither. Null
+ *   when no feature holds the point (a coastline gap left by the packs'
+ *   simplification) or it is invalid.
  */
-export async function placeBelow(latitude, longitude) {
+export async function placeBelow(latitude, longitude, { nearKm = null } = {}) {
   if (
     !Number.isFinite(latitude) ||
     !Number.isFinite(longitude) ||
@@ -134,6 +251,8 @@ export async function placeBelow(latitude, longitude) {
         kind: 'country',
         name: entry.name,
         countryCode: entry.countryCode,
+        division: await divisionAt(entry.countryCode, latitude, lon),
+        near: await nearPlace(latitude, lon, nearKm),
       };
   }
   let best = null;
@@ -149,13 +268,24 @@ export async function placeBelow(latitude, longitude) {
 }
 
 /**
+ * Whether two radii ask for the same detail: both off, or within 20% (a
+ * zoom step at least halves the view; altitude drift moves it far less).
+ */
+function sameRadius(a, b) {
+  if (a === null || b === null) return a === b;
+  return Math.max(a, b) / Math.min(a, b) < 1.2;
+}
+
+/**
  * Keep the place below a moving ground point current without a lookup per
  * frame: a new lookup once at least `minIntervalMs` has passed AND the point
  * has moved `minMoveKm` (a low orbit refreshes about every 2.6 s, a
- * geostationary one never after the first). One lookup runs at a time; a
- * result that arrives after `reset()` is dropped.
+ * geostationary one never after the first). A new `nearKm` radius (a zoom
+ * step) looks up again at once. One lookup runs at a time; a result that
+ * arrives after `reset()` is dropped.
  * @param {{onPlace: (place: object|null) => void,
- *   lookup?: (lat: number, lon: number) => Promise<object|null>,
+ *   lookup?: (lat: number, lon: number,
+ *     options: {nearKm: number|null}) => Promise<object|null>,
  *   minIntervalMs?: number, minMoveKm?: number}} options
  */
 export function createPlaceTracker({
@@ -169,23 +299,25 @@ export function createPlaceTracker({
   let last = null;
   return {
     /**
-     * Offer the current ground point.
+     * Offer the current ground point and the radius to name a place in.
      * @returns {boolean} True when a lookup started.
      */
-    update(lat, lon, nowMs) {
+    update(lat, lon, nowMs, nearKm = null) {
       if (inFlight || !Number.isFinite(lat) || !Number.isFinite(lon))
         return false;
+      const radius = Number.isFinite(nearKm) && nearKm > 0 ? nearKm : null;
       if (
         last &&
+        sameRadius(last.nearKm, radius) &&
         (nowMs - last.ms < minIntervalMs ||
           greatCircleKm(last, { lat, lon }) < minMoveKm)
       )
         return false;
-      last = { lat, lon, ms: nowMs };
+      last = { lat, lon, ms: nowMs, nearKm: radius };
       inFlight = true;
       const token = generation;
       Promise.resolve()
-        .then(() => lookup(lat, lon))
+        .then(() => lookup(lat, lon, { nearKm: radius }))
         .then(
           (place) => {
             if (token !== generation) return;

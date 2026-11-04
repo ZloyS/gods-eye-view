@@ -201,6 +201,8 @@
   "SUB-SATELLITE POINT": "SUBSATELLITENPUNKT",
   "NORTH UP": "NORDEN OBEN",
   "CURRENTLY OVER": "AKTUELL ÜBER",
+  "{division}, {country}": "{division}, {country}",
+  "{region} · near {place}": "{region} · nahe {place}",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "EPOCHE {time}",
   "TLE": "TLE",

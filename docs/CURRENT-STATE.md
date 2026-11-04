@@ -1461,10 +1461,14 @@ The HUD (`#cockpit-hud[data-subject='satellite']`, body class
 altitude, orbital speed, sub-satellite point, NORTH UP, zoom and swath. Under
 the vision selector a "CURRENTLY OVER" band names what the sub-satellite point
 is over, looked up offline from the bundled Natural Earth packs
-(`src/data/placeBelow.js`: the country on land, named in the reader's
-language through `Intl.DisplayNames`; else the smallest named sea, gulf,
-strait, channel, sound or bay; else the ocean; OPEN OCEAN in a coastline gap),
-at most every 2 s and only after 20 km of ground travel. The readout card puts
+(`src/data/placeBelow.js`: on land the first-level division as Natural Earth
+names it and the country in the reader's language through `Intl.DisplayNames`,
+"Sichuan, China", and from 8× the most prominent populated place within half
+the view's width, "Sichuan, China · near Chengdu", from a bundled pack of
+Natural Earth populated places loaded on first use; else the smallest named
+sea, gulf, strait, channel, sound or bay; else the ocean; OPEN OCEAN in a
+coastline gap), at most every 2 s and only after 20 km of ground travel, or
+at once when a zoom step changes how much ground the view shows. The readout card puts
 the owner country's flag (an SVG from `flag-icons`, fetched only for the shown
 country) or a text badge for an organisation before the name, the operator
 under it, and a NORAD · COSPAR · TLE-epoch line, ending with the element

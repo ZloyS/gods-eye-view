@@ -28,7 +28,7 @@ import {
   stepOrbitalLook,
 } from '../cockpitLook.js';
 import { cockpitUiUpdateDue } from '../cockpitMath.js';
-import { createPlaceTracker } from '../data/placeBelow.js';
+import { createPlaceTracker, nearPlaceRadiusKm } from '../data/placeBelow.js';
 import { isPointerFree } from '../data/inputOwnership.js';
 import {
   COCKPIT_CONTEXT_UPDATE_MS,
@@ -108,6 +108,29 @@ export function endOrbital() {
   // Back to the map the operator had, unless they picked another meanwhile.
   state.imagery?.release?.()?.catch?.(() => {});
   this.publishOrbital(null);
+}
+
+/**
+ * Offer the sub-satellite point to the place tracker, with the radius a
+ * populated place may lie in to be named (half the settled view's width,
+ * from NEAR_PLACE_MIN_ZOOM on), so a zoom step refreshes the place at once.
+ */
+function trackPlace(info, nowMs) {
+  const state = this.orbital;
+  if (!state?.placeTracker) return;
+  let nearKm = null;
+  if (Number.isFinite(info.altitudeM)) {
+    const frustum = this.viewer.camera?.frustum;
+    const aspect = Number.isFinite(frustum?.aspectRatio)
+      ? frustum.aspectRatio
+      : canvasAspect(this.viewer);
+    const fov = fovForZoom(orbitalBaseFovRad(info.altitudeM), state.zoom);
+    nearKm = nearPlaceRadiusKm(
+      state.zoom,
+      footprintWidthKm(info.altitudeM, fov, aspect),
+    );
+  }
+  state.placeTracker.update(info.latitude, info.longitude, nowMs, nearKm);
 }
 
 /**
@@ -295,7 +318,7 @@ export function updateOrbital(nowMs) {
     cockpitUiUpdateDue(nowMs, this.lastHudUpdateMs, COCKPIT_HUD_UPDATE_MS)
   ) {
     this.lastHudUpdateMs = nowMs;
-    state.placeTracker?.update(info.latitude, info.longitude, nowMs);
+    trackPlace.call(this, info, nowMs);
     publishOrbitalView.call(this, info, reading.transition);
   }
   if (
@@ -439,7 +462,7 @@ export function updateOrbitalHud(info, nowMs = performance.now()) {
   this.routeView.visible = false;
   this.clearPredictiveRoute();
   this.showContextCard(false);
-  this.orbital?.placeTracker?.update(info.latitude, info.longitude, nowMs);
+  trackPlace.call(this, info, nowMs);
   publishOrbitalView.call(this, info);
   updateOrbitalContext.call(this, info, nowMs, true);
 }

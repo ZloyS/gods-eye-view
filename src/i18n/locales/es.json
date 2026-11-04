@@ -668,6 +668,8 @@
   "SUB-SATELLITE POINT": "PUNTO SUBSATELITAL",
   "NORTH UP": "NORTE ARRIBA",
   "CURRENTLY OVER": "SOBREVOLANDO",
+  "{division}, {country}": "{division}, {country}",
+  "{region} · near {place}": "{region} · cerca de {place}",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "ÉPOCA {time}",
   "TLE": "TLE",

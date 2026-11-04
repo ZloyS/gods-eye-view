@@ -835,6 +835,8 @@
   "SUB-SATELLITE POINT": "PONTO SUBSATÉLITE",
   "NORTH UP": "NORTE PARA CIMA",
   "CURRENTLY OVER": "SOBREVOANDO AGORA",
+  "{division}, {country}": "{division}, {country}",
+  "{region} · near {place}": "{region} · perto de {place}",
   "NORAD {id}": "NORAD {id}",
   "EPOCH {time}": "ÉPOCA {time}",
   "TLE": "TLE",
