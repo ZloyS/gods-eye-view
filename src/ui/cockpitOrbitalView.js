@@ -16,7 +16,9 @@ import {
   interpolateZoomFov,
   nadirOrientation,
   nextOrbitalZoom,
+  offNadirAngleDeg,
   offNadirOrientation,
+  offNadirSwathScale,
   orbitalBaseFovRad,
   orbitalMaxZoom,
   previousOrbitalZoom,
@@ -468,7 +470,10 @@ function lookDirectionLabel(code, trackUp) {
   return trackUp ? t(TRACK_LOOK_LABELS[code]) : compassPointLabel(code);
 }
 
-/** Word the off-nadir look, or '' at nadir. */
+/**
+ * Word the off-nadir look with its total angle from nadir first, or '' at
+ * nadir: `OFF-NADIR 18.0° · FWD 15° · RIGHT 10°`.
+ */
 function wordOffNadir(look, { trackUp = false } = {}) {
   const parts = orbitalLookReadoutParts(look);
   const words = [];
@@ -486,9 +491,22 @@ function wordOffNadir(look, { trackUp = false } = {}) {
         angle: formatNumber(parts.eastWestDeg),
       }),
     );
-  return words.length
-    ? t('OFF-NADIR {offset}', { offset: words.join(' · ') })
-    : '';
+  if (!words.length) return '';
+  return t('OFF-NADIR {angle}° · {offset}', {
+    angle: formatNumber(offNadirAngleDeg(lookTilt(parts)), {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }),
+    offset: words.join(' · '),
+  });
+}
+
+/** The look's tilt as worded: whole degrees, signed north and east. */
+function lookTilt(parts) {
+  return {
+    northDeg: (parts.northSouth === 'S' ? -1 : 1) * parts.northSouthDeg,
+    eastDeg: (parts.eastWest === 'W' ? -1 : 1) * parts.eastWestDeg,
+  };
 }
 
 /**
@@ -509,6 +527,9 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
   const maxZoom = orbitalMaxZoomFor.call(this, info);
   const swathKm = sensorSwathKm(info);
   const trackUp = Number.isFinite(info.groundTrackDeg);
+  const swathScale = offset
+    ? offNadirSwathScale(lookTilt(orbitalLookReadoutParts(state.lookTarget)))
+    : 1;
   this.publishOrbital({
     name: info.name,
     classLabel: info.classLabel || '',
@@ -537,6 +558,13 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
     look: {
       offset,
       readout: offset ? wordOffNadir(state.lookTarget, { trackUp }) : '',
+      // Off nadir, the ground width at the view's centre, approximated from
+      // the nadir footprint (`offNadirSwathScale`); 1 and null at nadir.
+      swathScale,
+      swathKm:
+        offset && Number.isFinite(footprintKm)
+          ? footprintKm * swathScale
+          : null,
     },
     // Track-up turns the frame to the ground track; north then sits at
     // `northDeg` clockwise from the top. A geostationary view stays north-up.

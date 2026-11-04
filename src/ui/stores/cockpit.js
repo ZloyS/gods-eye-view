@@ -93,8 +93,9 @@ export const useCockpitStore = defineStore('gev-cockpit', () => {
    *    zoom, zoomSteps: number[], maxZoom, footprintKm|null,
    *    sensor: { label|null, swathKm, stripFraction|null, zoom|null }|null,
    *    transition: { active, blurPx, lockTick },
-   *    look: { offset, readout }, trackUp, northDeg,
-   *    place: { kind: 'country'|'sea'|'ocean', name, countryCode }|null|undefined,
+   *    look: { offset, readout, swathScale, swathKm|null }, trackUp, northDeg,
+   *    place: { kind: 'country'|'sea'|'ocean', name, countryCode,
+   *      division?|null, near?|null }|null|undefined,
    *    noradId|null, cosparId|null, tle: { line1, line2, epochMs }|null,
    *    tleAgeMs|null (now minus the TLE epoch, read on each publish),
    *    owner: { countryCode|null, label|null }|null, operator|null }` where
@@ -114,8 +115,10 @@ export const useCockpitStore = defineStore('gev-cockpit', () => {
    * flight: `active` while the field of view moves, `blurPx` the focus-pull
    * blur for the picture, `lockTick` true briefly once the step settles (see
    * src/cockpitOrbital.js), `look` says whether the view is tilted off
-   * nadir and words the tilt (`readout`, '' at nadir), `trackUp` whether the
-   * view is turned to the ground track (false for a satellite with none,
+   * nadir and words the tilt (`readout`, '' at nadir), with the approximate
+   * ground width at the tilted view's centre (`swathKm`, null at nadir) and
+   * its ratio to the nadir footprint (`swathScale`, 1 at nadir), `trackUp`
+   * whether the view is turned to the ground track (false for a satellite with none,
    * which stays north-up) and `northDeg` where north sits, in degrees
    * clockwise from the top (0 when north-up).
    */

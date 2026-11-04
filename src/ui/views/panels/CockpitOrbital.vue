@@ -134,16 +134,20 @@ watch(
   { flush: 'pre' },
 );
 
+// At nadir the footprint; tilted, the approximate width at the view's
+// centre, marked ≈.
 const swathText = computed(() => {
-  const km = orbital.value?.footprintKm;
+  const tilted = orbital.value?.look?.offset === true;
+  const km = tilted ? orbital.value?.look?.swathKm : orbital.value?.footprintKm;
   if (!finite(km)) return '';
   const digits = km < 10 ? 1 : 0;
-  return t('SWATH {value} KM', {
-    value: formatNumber(km, {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits,
-    }),
+  const value = formatNumber(km, {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   });
+  return tilted
+    ? t('SWATH ≈ {value} KM', { value })
+    : t('SWATH {value} KM', { value });
 });
 
 // What the sub-satellite point is over: nothing until the first lookup

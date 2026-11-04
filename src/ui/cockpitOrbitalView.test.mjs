@@ -614,8 +614,15 @@ test('arrows tilt the view off nadir in 5° steps up to 45°, Home returns', asy
   assert.equal(store.orbital.footprintKm, null, 'no nadir swath off nadir');
   assert.equal(
     $('#cockpit-orbital-look-readout').textContent,
-    'OFF-NADIR N 10°',
+    'OFF-NADIR 10.0° · N 10°',
   );
+  // The swath stays, approximate: the width at the tilted view's centre.
+  const cos = (deg) => Math.cos(Cesium.Math.toRadians(deg));
+  near(store.orbital.look.swathScale, 1 / cos(10), 'along the frame', 1e-9);
+  const swathKm = () =>
+    Number($('.cockpit-orbital-swath').textContent.match(/≈ ([\d.]+) KM/)[1]);
+  const tiltedKm = swathKm();
+  assert.ok(tiltedKm > 0);
 
   for (let step = 0; step < 3; step += 1) press(cockpit, 'ArrowRight');
   shot = frame();
@@ -629,8 +636,16 @@ test('arrows tilt the view off nadir in 5° steps up to 45°, Home returns', asy
   await settle();
   assert.equal(
     $('#cockpit-orbital-look-readout').textContent,
-    'OFF-NADIR N 10° · E 15°',
+    'OFF-NADIR 18.0° · N 10° · E 15°',
   );
+  // Tilting across the frame widens it faster: 1/cos² east.
+  near(
+    store.orbital.look.swathScale,
+    1 / (cos(10) * cos(15) ** 2),
+    'across the frame',
+    1e-9,
+  );
+  assert.ok(swathKm() > tiltedKm, 'the swath grows with the tilt');
 
   // Shift takes no 45° step in orbit, and a held arrow repeats.
   press(cockpit, 'ArrowLeft', { shiftKey: true });
@@ -655,6 +670,9 @@ test('arrows tilt the view off nadir in 5° steps up to 45°, Home returns', asy
   assert.equal(store.orbital.look.offset, false);
   assert.equal($('.cockpit-orbital-look'), null, 'no readout at nadir');
   assert.ok(store.orbital.footprintKm > 0, 'the nadir swath is back');
+  assert.equal(store.orbital.look.swathKm, null);
+  assert.equal(store.orbital.look.swathScale, 1);
+  assert.match($('.cockpit-orbital-swath').textContent, /^SWATH \d+ KM$/);
 
   press(cockpit, 'ArrowRight');
   await settle();

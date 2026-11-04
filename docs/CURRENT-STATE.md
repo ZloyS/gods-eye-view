@@ -1462,9 +1462,13 @@ time and none twice in a session (`prefetchImageryAhead` in
 view arrives. The arrows tilt the view off nadir in 5° steps
 (Up/Down toward north/south, Left/Right toward west/east, each axis to ±45°;
 Shift takes no larger step) from the fixed nadir frame; Home, `0` or NADIR
-return to nadir. While tilted the panel shows `OFF-NADIR N 10° · E 15°` and a
-NADIR button, and the swath readout (the nadir footprint) is withdrawn. The
-look keys and zoom keys keep the bridge's focus guards.
+return to nadir. While tilted the panel shows the total angle from nadir,
+acos(cos north · cos east), before each axis (`OFF-NADIR 18.0° · N 10° ·
+E 15°`) and a NADIR button, and the swath readout turns approximate
+(`SWATH ≈ 26 KM`): the ground width at the view's centre, the nadir footprint
+scaled by 1/cos² of the tilt across the frame and 1/cos of the tilt along it
+(`offNadirSwathScale`, flat Earth). At nadir it reads the footprint without
+≈. The look keys and zoom keys keep the bridge's focus guards.
 
 The HUD (`#cockpit-hud[data-subject='satellite']`, body class
 `cockpit-orbit`) mounts `CockpitOrbital` over the picture: name, class,
