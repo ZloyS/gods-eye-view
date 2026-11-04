@@ -1628,7 +1628,9 @@
       "src/i18n/locales/zh-Hant.json",
       "src/ui/unitLabels.js",
       "src/layers/satellites/classes.js",
+      "src/layers/satellites/sensors.js",
       "src/data/ucsSatellites.js",
+      "src/data/imagingSensors.js",
       "src/data/bundledJson.js",
       "src/data/retryableLoad.js"
     ],
@@ -3285,7 +3287,9 @@
       "src/app/layers/osmPlaces.js",
       "src/voice/areaActions.js",
       "src/layers/satellites/classes.js",
-      "src/data/ucsSatellites.js"
+      "src/layers/satellites/sensors.js",
+      "src/data/ucsSatellites.js",
+      "src/data/imagingSensors.js"
     ],
     "external": [
       "hls.js",
@@ -3906,7 +3910,9 @@
       "src/layers/osmPlaces/index.js",
       "src/app/layers/osmPlaces.js",
       "src/layers/satellites/classes.js",
-      "src/data/ucsSatellites.js"
+      "src/layers/satellites/sensors.js",
+      "src/data/ucsSatellites.js",
+      "src/data/imagingSensors.js"
     ],
     "external": [
       "hls.js",
@@ -4411,7 +4417,9 @@
     "modules": [
       "src/layers/satellites/source.js",
       "src/layers/satellites/classes.js",
+      "src/layers/satellites/sensors.js",
       "src/data/ucsSatellites.js",
+      "src/data/imagingSensors.js",
       "src/data/bundledJson.js",
       "src/data/retryableLoad.js"
     ],
@@ -5015,7 +5023,9 @@
       "src/sources/infrastructureData.js",
       "src/sources/eventPacks.js",
       "src/layers/satellites/classes.js",
-      "src/data/ucsSatellites.js"
+      "src/layers/satellites/sensors.js",
+      "src/data/ucsSatellites.js",
+      "src/data/imagingSensors.js"
     ],
     "external": ["@mapbox/vector-tile", "pbf"]
   },

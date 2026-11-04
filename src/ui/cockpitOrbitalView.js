@@ -1,7 +1,6 @@
 /** The orbital (satellite) view of the Cockpit controller: camera, zoom, look and HUD. */
 import { formatNumber, msg, t } from '../i18n/index.js';
 import {
-  ORBITAL_BASE_MAX_ZOOM,
   ORBITAL_DEFAULT_ZOOM,
   ORBITAL_SETTLE_BLUR_PX,
   ORBITAL_ZOOM_LADDER,
@@ -14,7 +13,11 @@ import {
   nextOrbitalZoom,
   offNadirOrientation,
   orbitalBaseFovRad,
+  orbitalMaxZoom,
   previousOrbitalZoom,
+  sensorStripFraction,
+  sensorSwathZoom,
+  wheelZoomStep,
   zoomSettleHolding,
   zoomTransitionState,
 } from '../cockpitOrbital.js';
@@ -26,6 +29,7 @@ import {
 } from '../cockpitLook.js';
 import { cockpitUiUpdateDue } from '../cockpitMath.js';
 import { createPlaceTracker } from '../data/placeBelow.js';
+import { isPointerFree } from '../data/inputOwnership.js';
 import {
   COCKPIT_CONTEXT_UPDATE_MS,
   COCKPIT_HUD_UPDATE_MS,
@@ -64,6 +68,8 @@ export function beginOrbital() {
   const state = {
     imagery: acquireOrbitImagery(this.services),
     zoom: ORBITAL_DEFAULT_ZOOM,
+    // Wheel scrolling summed toward the next zoom step (wheelZoomStep).
+    wheel: null,
     // A zoom step in flight: the magnification it started from and when.
     transition: null,
     previousUp: null,
@@ -255,6 +261,14 @@ export function updateOrbital(nowMs) {
   if (!nadir) return;
   state.previousUp = nadir.north;
   state.altitudeM = info.altitudeM;
+  // The top step follows live altitude and the window's shape: when it
+  // falls below the zoom shown, step back to it rather than show finer
+  // ground than the sensor images.
+  const maxZoom = orbitalMaxZoomFor.call(this, info);
+  if (state.zoom > maxZoom) {
+    this.lastAircraftInfo = info;
+    goToZoom.call(this, maxZoom);
+  }
   state.lookView = easeLook(
     state.lookView,
     state.lookTarget,
@@ -365,6 +379,8 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
     : canvasAspect(this.viewer);
   const settledFov = fovForZoom(orbitalBaseFovRad(info.altitudeM), state.zoom);
   const footprintKm = footprintWidthKm(info.altitudeM, settledFov, aspect);
+  const maxZoom = orbitalMaxZoomFor.call(this, info);
+  const swathKm = sensorSwathKm(info);
   const trackUp = Number.isFinite(info.groundTrackDeg);
   this.publishOrbital({
     name: info.name,
@@ -374,9 +390,22 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
     latitude: info.latitude,
     longitude: info.longitude,
     zoom: state.zoom,
-    zoomSteps: [...ORBITAL_ZOOM_LADDER],
-    maxZoom: ORBITAL_BASE_MAX_ZOOM,
+    zoomSteps: ORBITAL_ZOOM_LADDER.filter((step) => step <= maxZoom),
+    maxZoom,
     footprintKm: offset ? null : footprintKm,
+    // The imaging sensor's swath, drawn to scale; null without one. The
+    // SENSOR step's zoom is null when the swath lies outside 1x..maxZoom.
+    sensor:
+      swathKm === null
+        ? null
+        : {
+            label: info.sensor?.label ?? null,
+            swathKm,
+            stripFraction: offset
+              ? null
+              : sensorStripFraction(swathKm, footprintKm),
+            zoom: sensorSwathZoom(info.altitudeM, swathKm, aspect, maxZoom),
+          },
     transition: { ...transition },
     look: {
       offset,
@@ -390,6 +419,10 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
     noradId: info.noradId ?? null,
     cosparId: info.cosparId ?? null,
     tle: info.tle ?? null,
+    // Read on the HUD's cadence, so the age stays current without a timer.
+    tleAgeMs: Number.isFinite(info.tle?.epochMs)
+      ? Date.now() - info.tle.epochMs
+      : null,
     owner: info.owner ?? null,
     operator: info.operator ?? null,
   });
@@ -436,9 +469,78 @@ export function stepOrbitalZoom(direction) {
   const state = this.orbital;
   const next =
     direction > 0
-      ? nextOrbitalZoom(state.zoom)
+      ? nextOrbitalZoom(
+          state.zoom,
+          orbitalMaxZoomFor.call(this, this.lastAircraftInfo),
+        )
       : previousOrbitalZoom(state.zoom);
   return goToZoom.call(this, next);
+}
+
+/**
+ * Jump to the zoom at which the view is exactly as wide as the imaging
+ * sensor's swath (the SENSOR step), when that zoom is in range.
+ * @returns {boolean} True when the zoom changed.
+ */
+export function jumpToSensorSwath() {
+  if (!this.active || this.subjectKind !== 'satellite' || !this.orbital)
+    return false;
+  const info = this.lastAircraftInfo;
+  const swathKm = sensorSwathKm(info);
+  if (swathKm === null || !Number.isFinite(info?.altitudeM)) return false;
+  const zoom = sensorSwathZoom(
+    info.altitudeM,
+    swathKm,
+    viewAspect(this.viewer),
+    orbitalMaxZoomFor.call(this, info),
+  );
+  return zoom === null ? false : goToZoom.call(this, zoom);
+}
+
+/**
+ * Step the zoom with the mouse wheel over the picture: one step per notch,
+ * trackpad scrolling summed to a step (`wheelZoomStep`). Only in orbit, and
+ * never while a tool owns the pointer.
+ * @param {WheelEvent} event
+ * @returns {boolean} True when the zoom changed.
+ */
+export function onOrbitalWheel(event) {
+  if (!this.active || this.subjectKind !== 'satellite' || !this.orbital)
+    return false;
+  if (!isPointerFree()) return false;
+  const state = this.orbital;
+  const { accumulator, step } = wheelZoomStep(
+    state.wheel,
+    event,
+    performance.now(),
+  );
+  state.wheel = accumulator;
+  if (!step) return false;
+  const changed = stepOrbitalZoom.call(this, step);
+  if (changed) event.preventDefault?.();
+  return changed;
+}
+
+/** The sensor swath the view draws and the SENSOR step targets, km, or null. */
+function sensorSwathKm(info) {
+  const swathKm = info?.sensor?.narrowestSwathKm;
+  return Number.isFinite(swathKm) && swathKm > 0 ? swathKm : null;
+}
+
+/**
+ * The satellite's tightest zoom step at its live altitude. Only a swath
+ * confirmed on a cited page opens steps past 8x.
+ */
+function orbitalMaxZoomFor(info) {
+  const sensor = info?.sensor;
+  const swathKm = sensor?.swathConfirmed === true ? sensorSwathKm(info) : null;
+  return orbitalMaxZoom(info?.altitudeM, swathKm, viewAspect(this.viewer));
+}
+
+function viewAspect(viewer) {
+  return Number.isFinite(viewer.camera?.frustum?.aspectRatio)
+    ? viewer.camera.frustum.aspectRatio
+    : canvasAspect(viewer);
 }
 
 /**

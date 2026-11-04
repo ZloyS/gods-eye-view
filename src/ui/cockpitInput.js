@@ -186,12 +186,15 @@ function handleOrbitalKey(event) {
   const step = lookKeyStep(event.key);
   const reset = !event.repeat && (event.key === 'Home' || event.key === '0');
   const zoom = event.repeat ? 0 : ORBITAL_ZOOM_KEYS[event.key] || 0;
-  if (!step && !reset && !zoom) return false;
+  // S jumps to the imaging sensor's swath (the SENSOR step).
+  const sensor = !event.repeat && event.key?.toLowerCase() === 's';
+  if (!step && !reset && !zoom && !sensor) return false;
   if (event.target?.closest?.(LOOK_KEY_OWNERS)) return false;
   if (this.isUtilityDisclosureOpen?.()) return false;
   event.preventDefault();
   if (step) this.turnOrbitalLook(step);
   else if (reset) this.orbitalNadir();
+  else if (sensor) this.jumpToSensorSwath();
   else this.stepOrbitalZoom(zoom);
   return true;
 }

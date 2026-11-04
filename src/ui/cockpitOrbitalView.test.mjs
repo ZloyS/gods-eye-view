@@ -942,6 +942,149 @@ test('a tracked aircraft takes entry before a tracked satellite', async (t) => {
   assert.equal(store.presence.entryKind, 'aircraft');
 });
 
+/** An imaging satellite with a narrow confirmed sensor swath. */
+const WORLDVIEW = Object.freeze({
+  ...ISS,
+  id: '40115',
+  noradId: 40115,
+  name: 'WORLDVIEW-3 (WV-3)',
+  classKey: 'visual',
+  classLabel: 'IMAGING',
+  altitudeM: 617_000,
+  sensor: Object.freeze({
+    label: 'WorldView-3',
+    narrowestSwathKm: 13.1,
+    swathConfirmed: true,
+  }),
+});
+
+/** A wide-area imager whose swath fits inside 8x. */
+const LANDSAT = Object.freeze({
+  ...WORLDVIEW,
+  id: '49260',
+  noradId: 49260,
+  name: 'LANDSAT 9',
+  altitudeM: 705_000,
+  sensor: Object.freeze({
+    label: 'Landsat 8 / Landsat 9',
+    narrowestSwathKm: 185,
+    swathConfirmed: true,
+  }),
+});
+
+test('an imaging satellite zooms past 8x as far as its sensor swath', async (t) => {
+  const { $, cockpit, store } = await orbitAt(t, { satellite: WORLDVIEW });
+  assert.equal(store.orbital.maxZoom, 64);
+  assert.deepEqual(store.orbital.zoomSteps, [1, 2, 4, 8, 16, 32, 64]);
+  for (let step = 0; step < 8; step += 1) press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 64, 'stops at the cap');
+  await settle();
+  assert.equal($('#cockpit-orbital-zoom-in').disabled, true);
+  assert.match($('.cockpit-orbital-zoom').textContent, /64×/);
+  // The swath, to scale: 13.1 km of a ~20 km view.
+  assert.match(
+    $('.cockpit-orbital-sensor-swath').textContent,
+    /SENSOR SWATH 13\.1 KM/,
+  );
+  const width = parseFloat($('.cockpit-orbital-sensor-strip').style.width);
+  assert.ok(width > 50 && width < 100, String(width));
+  // The swath is narrower than the 64x view: no SENSOR step to take.
+  assert.equal($('#cockpit-orbital-sensor'), null);
+  press(cockpit, 's');
+  assert.equal(store.orbital.zoom, 64);
+});
+
+test("the SENSOR step and S frame a wide sensor's swath", async (t) => {
+  const { $, cockpit, store } = await orbitAt(t, { satellite: LANDSAT });
+  assert.equal(store.orbital.maxZoom, 8, 'a wide swath adds no steps');
+  await settle();
+  assert.ok($('#cockpit-orbital-sensor'), 'the SENSOR step is offered');
+  assert.equal(press(cockpit, 's').defaultPrevented, true);
+  const zoom = store.orbital.zoom;
+  assert.ok(zoom > 4 && zoom < 8, String(zoom));
+  assert.ok(Math.abs(store.orbital.footprintKm - 185) < 1, 'view = swath');
+  await settle();
+  assert.match($('.cockpit-orbital-zoom').textContent, /ZOOM \d\.\d×/);
+  press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 8, 'on to the step above');
+  press(cockpit, '-');
+  press(cockpit, '-');
+  assert.equal(store.orbital.zoom, 2);
+  $('#cockpit-orbital-sensor').click();
+  assert.equal(store.orbital.zoom, zoom, 'the button takes the same step');
+});
+
+test('an unconfirmed sensor swath is drawn but adds no zoom steps', async (t) => {
+  const { store } = await orbitAt(t, {
+    satellite: {
+      ...WORLDVIEW,
+      sensor: {
+        label: 'SuperView Neo-1',
+        narrowestSwathKm: 12,
+        swathConfirmed: false,
+      },
+    },
+  });
+  assert.equal(store.orbital.maxZoom, 8);
+  assert.equal(store.orbital.sensor.swathKm, 12);
+});
+
+test('the wheel steps the orbital zoom one notch at a time', async (t) => {
+  const { cockpit, store, clock } = await orbitAt(t, { satellite: WORLDVIEW });
+  const wheel = (deltaY) => {
+    const event = {
+      deltaY,
+      deltaMode: 0,
+      defaultPrevented: false,
+      preventDefault() {
+        this.defaultPrevented = true;
+      },
+    };
+    cockpit.onOrbitalWheel(event);
+    return event;
+  };
+  assert.equal(wheel(-100).defaultPrevented, true);
+  assert.equal(store.orbital.zoom, 2);
+  // The same notch's trailing events do nothing.
+  assert.equal(wheel(-100).defaultPrevented, false);
+  assert.equal(store.orbital.zoom, 2);
+  clock.advance(300);
+  wheel(-100);
+  assert.equal(store.orbital.zoom, 4);
+  clock.advance(300);
+  wheel(120);
+  assert.equal(store.orbital.zoom, 2, 'toward the viewer zooms out');
+  // A tool that owns the pointer keeps the wheel.
+  const lease = claimPointer('measure');
+  t.after(() => releasePointer(lease));
+  clock.advance(300);
+  wheel(-100);
+  assert.equal(store.orbital.zoom, 2);
+  releasePointer(lease);
+  cockpit.exit();
+  await settle();
+  assert.equal(cockpit.onOrbitalWheel({ deltaY: -100 }), false, 'orbit only');
+});
+
+test('the orbital view reads the TLE age on each HUD publish', async (t) => {
+  const HOUR = 3_600_000;
+  const { cockpit, store, clock } = await orbitAt(t, {
+    satellite: {
+      ...ISS,
+      tle: {
+        line1: '1 25544U',
+        line2: '2 25544',
+        epochMs: START_MS - 13.5 * HOUR,
+      },
+    },
+  });
+  const ageH = () => store.orbital.tleAgeMs / HOUR;
+  assert.ok(Math.abs(ageH() - 13.5) < 0.01, String(ageH()));
+  clock.advance(HOUR);
+  cockpit.update();
+  assert.ok(Math.abs(ageH() - 14.5) < 0.01, 'kept current by the HUD cadence');
+});
+
 /** The ISS climbing north-east along its ground track. */
 const ISS_ON_TRACK = Object.freeze({ ...ISS, groundTrackDeg: 52 });
 
@@ -989,8 +1132,25 @@ test('a satellite with no ground track stays north-up', async (t) => {
   assert.match($('.cockpit-orbital-north').textContent, /NORTH UP/);
 });
 
+test('a narrower window pulls the zoom back to the new top step', async (t) => {
+  const { cockpit, viewer, store, clock } = await orbitAt(t, {
+    satellite: WORLDVIEW,
+  });
+  for (let step = 0; step < 8; step += 1) press(cockpit, '+');
+  assert.equal(store.orbital.zoom, 64);
+  // A portrait window: the same zoom now shows finer ground than the sensor
+  // images, so the top step drops.
+  viewer.camera.frustum.aspectRatio = 0.5;
+  clock.advance(16);
+  cockpit.update();
+  await settle();
+  assert.ok(store.orbital.maxZoom < 64, String(store.orbital.maxZoom));
+  assert.equal(store.orbital.zoom, store.orbital.maxZoom);
+  assert.ok(store.orbital.zoomSteps.includes(store.orbital.zoom));
+});
+
 test('a zoom button that turns off hands focus to the other one', async (t) => {
-  const { $, cockpit } = await orbitAt(t);
+  const { $, cockpit } = await orbitAt(t, { satellite: WORLDVIEW });
   await settle();
   $('#cockpit-orbital-zoom-in').focus();
   for (let step = 0; step < 8; step += 1) press(cockpit, '+');
@@ -1002,6 +1162,16 @@ test('a zoom button that turns off hands focus to the other one', async (t) => {
     '+ =',
   );
   assert.match($('#cockpit-orbital-zoom-in').title, /\(\+\)/);
+});
+
+test('SENSOR hands focus to NADIR when a tilt takes it away', async (t) => {
+  const { $, cockpit } = await orbitAt(t, { satellite: LANDSAT });
+  await settle();
+  $('#cockpit-orbital-sensor').focus();
+  press(cockpit, 'ArrowUp');
+  await settle();
+  assert.equal($('#cockpit-orbital-sensor'), null);
+  assert.equal(document.activeElement?.id, 'cockpit-orbital-nadir');
 });
 
 test('the readout says OFF-NADIR while the view is tilted', async (t) => {
