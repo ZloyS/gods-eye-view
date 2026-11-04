@@ -200,8 +200,9 @@ function handleOrbitalKey(event) {
 }
 
 /**
- * The Cockpit's capture-phase keydown: Escape and C, on a bridge the
- * look-around keys and in orbit the tilt and zoom keys.
+ * The Cockpit's capture-phase keydown: Escape, on a bridge the look-around
+ * keys and in orbit the tilt and zoom keys. C is left to the app-wide CCTV
+ * shortcut; entry is by double-click or the entry buttons.
  * @param {KeyboardEvent} event
  */
 export function onKeyDown(event) {
@@ -252,37 +253,5 @@ export function onKeyDown(event) {
   if (event.target?.closest?.('input, textarea, select, [contenteditable]'))
     return;
   if (handleLookKey.call(this, event)) return;
-  if (handleOrbitalKey.call(this, event)) return;
-  const key = event.key?.toLowerCase();
-  if (key === 'c' && !event.metaKey && !event.ctrlKey && !event.altKey) {
-    if (!this.active) {
-      const cockpitAttempt = !!(
-        this.readAircraftInfo() && this.viewer.trackedEntity?.position
-      );
-      // With no tracked aircraft, C takes the tracked satellite's orbital
-      // view, else the selected vessel's bridge.
-      const orbitAttempt = !cockpitAttempt && !!this.readSatelliteInfo();
-      const bridgeAttempt =
-        !cockpitAttempt && !orbitAttempt && !!this.readVesselInfo();
-      if (!cockpitAttempt && !orbitAttempt && !bridgeAttempt) return;
-      if (orbitAttempt) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (this.isOrbitEntryAllowed()) this.enter({ kind: 'satellite' });
-        return;
-      }
-      if (bridgeAttempt) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (this.isBridgeEntryAllowed()) this.enter({ kind: 'vessel' });
-        return;
-      }
-    }
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (!this.active && !this.isEntryAllowed()) return;
-    if (this.active) this.exit();
-    else this.enter({ kind: 'aircraft' });
-    return;
-  }
+  handleOrbitalKey.call(this, event);
 }

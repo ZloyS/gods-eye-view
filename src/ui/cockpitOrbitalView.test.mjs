@@ -333,18 +333,31 @@ test('a shut orbit gate keeps the entry hidden and refuses entry', async (t) => 
   assert.equal($('#cockpit-entry').hidden, true);
   assert.equal($('#cockpit-entry-readout').hidden, true);
   assert.equal(cockpit.enter(), false);
-  assert.equal(press(cockpit, 'c').defaultPrevented, true);
   assert.equal(cockpit.active, false);
 });
 
-test('C enters the orbital view; voice-style aircraft entry refuses it', async (t) => {
-  const { cockpit } = fixture(t);
+test('ORBIT enters the orbital view; voice-style aircraft entry refuses it', async (t) => {
+  const { $, cockpit } = fixture(t);
   assert.equal(cockpit.enter({ kind: 'aircraft' }), false);
-  press(cockpit, 'c');
+  cockpit.syncEntry();
+  await nextTick();
+  $('#cockpit-entry').click();
   assert.equal(cockpit.active, true);
   assert.equal(cockpit.subjectKind, 'satellite');
-  press(cockpit, 'c');
+  $('#map-view-switch').click();
   assert.equal(cockpit.active, false);
+});
+
+test('C neither enters nor leaves the orbital view', async (t) => {
+  const { cockpit } = fixture(t);
+  const outside = press(cockpit, 'c');
+  assert.equal(cockpit.active, false, 'C does not enter');
+  assert.equal(outside.defaultPrevented, false);
+  assert.equal(cockpit.enter(), true);
+  await settle();
+  const inside = press(cockpit, 'c');
+  assert.equal(cockpit.active, true, 'C does not exit');
+  assert.equal(inside.defaultPrevented, false);
 });
 
 test('entering takes the camera and shows only the orbital HUD', async (t) => {
