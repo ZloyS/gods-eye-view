@@ -1451,8 +1451,10 @@ wide as that swath (`orbitalMaxZoom` in `src/cockpitOrbital.js`); when the
 cap falls below the zoom shown, the view steps back to it. Unconfirmed
 swaths add no steps. The sensor's swath is drawn to scale as a strip along
 the ground track with a SENSOR SWATH readout, and a SENSOR button zooms
-to exactly that width when it lies between 1× and the cap; strip, readout
-and SENSOR are hidden while the view is tilted off nadir. Each sensor value
+to exactly that width when it lies between 1× and the cap. Tilted off nadir
+the strip stays (view and swath widen alike), the readout scales as the swath
+readout does (`SENSOR SWATH ≈ 191 KM`), and SENSOR, a nadir framing, is
+hidden. Each sensor value
 cites the operator's or agency's own pages for its platform. From 16×, with
 flat imagery on the globe (not Google 3D tiles), every 2 s the view asks the
 base imagery layer for the tiles it will need 5 to 20 s ahead along the
