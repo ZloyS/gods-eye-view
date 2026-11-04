@@ -1430,13 +1430,25 @@ frame, with no ground clamp. The layer hides the satellite's dot, docked
 companions, its own orbit ring and its detection bracket, and draws every
 other orbit ring (the ISS ring included) at 30% of its alpha; other
 satellites' points and labels stay. Scene clicks and the layer's Escape are
-ignored while it is ridden. The optical zoom steps 1×, 2×, 4× and 8× with `+`
-(or `=`) and `-` (or `_`) and the panel's buttons: the 1× frame is 60°
-vertical in low orbit and fits the Earth's disk with margin from high orbits,
-each step divides the tangent of the half-angle, and Cesium's `frustum.fov`
-is set from it for the canvas aspect. A step animates over 400 ms with a
-focus-pull blur and a reticle lock tick, and cuts at once under
-`prefers-reduced-motion`. The arrows tilt the view off nadir in 5° steps
+ignored while it is ridden. The optical zoom steps 1×, 2×, 4× and 8× for
+every satellite with `+` (or `=`) and `-` (or `_`), the panel's buttons and
+the mouse wheel (one step per notch; trackpad scrolling is summed to a step):
+the 1× frame is 60° vertical in low orbit and fits the Earth's disk with
+margin from high orbits, each step divides the tangent of the half-angle, and
+Cesium's `frustum.fov` is set from it for the canvas aspect. A step animates
+over 400 ms with a focus-pull blur and a reticle lock tick, and cuts at once
+under `prefers-reduced-motion`. An imaging satellite matched to an entry of
+the bundled sensor pack (`src/data/local_data/imaging_sensors/`, by NORAD
+number or name in `src/layers/satellites/sensors.js`) whose narrowest swath
+is confirmed also gets 16×, 32×, 64× and 128×, each only while the view at
+the satellite's live altitude and the window's shape is still at least as
+wide as that swath (`orbitalMaxZoom` in `src/cockpitOrbital.js`); when the
+cap falls below the zoom shown, the view steps back to it. Unconfirmed
+swaths add no steps. The sensor's swath is drawn to scale as a strip along
+the ground track with a SENSOR SWATH readout, and a SENSOR button (`S`) zooms
+to exactly that width when it lies between 1× and the cap; strip, readout
+and SENSOR are hidden while the view is tilted off nadir. Each sensor value
+cites the operator's or agency's own pages for its platform. The arrows tilt the view off nadir in 5° steps
 (Up/Down toward north/south, Left/Right toward west/east, each axis to ±45°;
 Shift takes no larger step) from the fixed nadir frame; Home, `0` or NADIR
 return to nadir. While tilted the panel shows `OFF-NADIR N 10° · E 15°` and a
@@ -1454,8 +1466,9 @@ strait, channel, sound or bay; else the ocean; OPEN OCEAN in a coastline gap),
 at most every 2 s and only after 20 km of ground travel. The readout card puts
 the owner country's flag (an SVG from `flag-icons`, fetched only for the shown
 country) or a text badge for an organisation before the name, the operator
-under it, and a NORAD · COSPAR · TLE-epoch line whose TLE button unfolds the
-two element lines; each row is left out when the satellites layer does not
+under it, and a NORAD · COSPAR · TLE-epoch line, ending with the element
+set's age (`<1 H OLD`, then whole hours, then whole days), whose TLE button
+unfolds the two element lines; each row is left out when the satellites layer does not
 know it. The
 aircraft and bridge instruments, tapes, compass, radar, look controls,
 position readout, route card and Contact card are hidden; the vision-style
