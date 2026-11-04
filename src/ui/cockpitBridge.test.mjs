@@ -845,7 +845,9 @@ test('C neither enters nor leaves an aircraft cockpit', async (t) => {
     /C TOGGLE/,
   );
   assert.doesNotMatch(
-    document.querySelector('#map-view-switch').getAttribute('aria-keyshortcuts'),
+    document
+      .querySelector('#map-view-switch')
+      .getAttribute('aria-keyshortcuts'),
     /C/,
   );
 });
