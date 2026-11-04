@@ -1031,6 +1031,10 @@ test('both entries name the subject the same way', async () => {
     icon: 'directions_boat',
     label: 'BRIDGE',
   });
+  assert.deepEqual(cockpitEntryFace('satellite'), {
+    icon: 'satellite_alt',
+    label: 'ORBIT',
+  });
   assert.deepEqual(cockpitEntryFace('aircraft'), {
     icon: 'flight',
     label: 'COCKPIT',

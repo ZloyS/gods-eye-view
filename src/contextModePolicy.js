@@ -458,6 +458,29 @@ export function bridgeEntryAllowed({ vesselsEnabled, contextModeChanging }) {
 }
 
 /**
+ * Whether the tracked satellite's orbital view can be entered. Like the
+ * bridge it needs only its own layer, Satellites, with a satellite tracked.
+ * A Context mode change in flight still owns the camera, so entry waits it
+ * out. Debris (rocket bodies, fragments, dead satellites; see
+ * src/layers/satellites/classes.js) can be tracked but is never ridden: it is no
+ * mission and has no view to offer.
+ * @param {{satellitesEnabled: boolean, contextModeChanging: boolean,
+ *   subjectClass?: string|null}} state
+ * @returns {boolean}
+ */
+export function orbitEntryAllowed({
+  satellitesEnabled,
+  contextModeChanging,
+  subjectClass = null,
+}) {
+  return (
+    Boolean(satellitesEnabled) &&
+    !contextModeChanging &&
+    subjectClass !== 'debris'
+  );
+}
+
+/**
  * Internal context-mode id → the word the voice tools accept for it.
  *
  * `set_context_mode` takes 'contacts'; the mode's internal id is 'flights'.
