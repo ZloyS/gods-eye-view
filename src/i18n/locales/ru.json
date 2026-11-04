@@ -3326,8 +3326,6 @@
   "SENSOR SWATH {value} KM": "ПОЛОСА СЕНСОРА {value} КМ",
   "SENSOR": "СЕНСОР",
   "Zoom to the imaging sensor swath": "Приблизить до полосы съёмочного сенсора",
-  "Zoom to the imaging sensor swath (S)": "Приблизить до полосы съёмочного сенсора (S)",
-  "S SENSOR": "S СЕНСОР",
   "<1 H OLD": "<1 Ч НАЗАД",
   "{value} H OLD": "{value} Ч НАЗАД",
   "{value} D OLD": "{value} Д НАЗАД",

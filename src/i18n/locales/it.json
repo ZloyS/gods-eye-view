@@ -3250,8 +3250,6 @@
   "SENSOR SWATH {value} KM": "STRISCIATA SENSORE {value} KM",
   "SENSOR": "SENSORE",
   "Zoom to the imaging sensor swath": "Zoom sulla strisciata del sensore di ripresa",
-  "Zoom to the imaging sensor swath (S)": "Zoom sulla strisciata del sensore di ripresa (S)",
-  "S SENSOR": "S SENSORE",
   "<1 H OLD": "<1 H FA",
   "{value} H OLD": "{value} H FA",
   "{value} D OLD": "{value} G FA",

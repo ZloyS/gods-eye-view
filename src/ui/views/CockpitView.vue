@@ -22,23 +22,13 @@ import CockpitUtilityControls from './panels/CockpitUtilityControls.vue';
 // does, they show the state they start in. The controller also publishes
 // which surfaces are shown and the utility strip's measured layout; the
 // layout pass stays with it, and the controls keep its listeners.
-const {
-  presence,
-  instruments,
-  route,
-  vision,
-  utilityLayout,
-  orbital: orbitalHud,
-} = storeToRefs(useCockpitStore());
+const { presence, instruments, route, vision, utilityLayout } =
+  storeToRefs(useCockpitStore());
 const active = computed(() => Boolean(presence.value?.active));
 // A vessel subject swaps the aviation readouts for bridge ones.
 const bridge = computed(() => presence.value?.subjectKind === 'vessel');
 // A satellite subject keeps only its orbital HUD over the nadir picture.
 const orbital = computed(() => presence.value?.subjectKind === 'satellite');
-// S is worth a hint only for a satellite whose sensor swath has a step.
-const sensorStep = computed(() =>
-  Number.isFinite(orbitalHud.value?.sensor?.zoom),
-);
 const subject = computed(() =>
   bridge.value ? 'vessel' : orbital.value ? 'satellite' : 'aircraft',
 );
@@ -266,7 +256,7 @@ const tickStyle = (tick) =>
       <CockpitRadar />
     </div>
     <CockpitUtilityControls />
-    <div class="cockpit-help"><bdi>{{ t('ESC EXIT') }}</bdi><template v-if="bridge"> <span>·</span> <bdi>{{ t('ARROWS LOOK') }}</bdi> <span>·</span> <bdi>{{ t('HOME RESET') }}</bdi></template><template v-if="orbital"> <span>·</span> <bdi>{{ t('+/− ZOOM') }}</bdi> <span>·</span> <bdi>{{ t('ARROWS TILT') }}</bdi> <span>·</span> <bdi>{{ t('HOME NADIR') }}</bdi><template v-if="sensorStep"> <span>·</span> <bdi>{{ t('S SENSOR') }}</bdi></template></template></div>
+    <div class="cockpit-help"><bdi>{{ t('ESC EXIT') }}</bdi><template v-if="bridge"> <span>·</span> <bdi>{{ t('ARROWS LOOK') }}</bdi> <span>·</span> <bdi>{{ t('HOME RESET') }}</bdi></template><template v-if="orbital"> <span>·</span> <bdi>{{ t('+/− ZOOM') }}</bdi> <span>·</span> <bdi>{{ t('ARROWS TILT') }}</bdi> <span>·</span> <bdi>{{ t('HOME NADIR') }}</bdi></template></div>
   </section>
 
   <nav id="view-switcher" :aria-label="t('View switcher')">

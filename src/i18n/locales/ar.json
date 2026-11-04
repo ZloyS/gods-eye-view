@@ -3478,8 +3478,6 @@
   "SENSOR SWATH {value} KM": "عرض نطاق المستشعر {value} كم",
   "SENSOR": "المستشعر",
   "Zoom to the imaging sensor swath": "التكبير إلى نطاق مستشعر التصوير",
-  "Zoom to the imaging sensor swath (S)": "التكبير إلى نطاق مستشعر التصوير (S)",
-  "S SENSOR": "S المستشعر",
   "<1 H OLD": "قبل أقل من ساعة",
   "{value} H OLD": "قبل {value} س",
   "{value} D OLD": "قبل {value} ي",

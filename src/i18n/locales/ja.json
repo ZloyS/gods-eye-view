@@ -3098,8 +3098,6 @@
   "SENSOR SWATH {value} KM": "センサー観測幅 {value} km",
   "SENSOR": "センサー",
   "Zoom to the imaging sensor swath": "撮像センサーの観測幅までズーム",
-  "Zoom to the imaging sensor swath (S)": "撮像センサーの観測幅までズーム (S)",
-  "S SENSOR": "Sでセンサー",
   "<1 H OLD": "1時間未満前",
   "{value} H OLD": "{value}時間前",
   "{value} D OLD": "{value}日前",

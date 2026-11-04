@@ -1040,16 +1040,17 @@ test('an imaging satellite zooms past 8x as far as its sensor swath', async (t) 
   assert.ok(width > 50 && width < 100, String(width));
   // The swath is narrower than the 64x view: no SENSOR step to take.
   assert.equal($('#cockpit-orbital-sensor'), null);
-  press(cockpit, 's');
-  assert.equal(store.orbital.zoom, 64);
 });
 
-test("the SENSOR step and S frame a wide sensor's swath", async (t) => {
+test("the SENSOR step frames a wide sensor's swath", async (t) => {
   const { $, cockpit, store } = await orbitAt(t, { satellite: LANDSAT });
   assert.equal(store.orbital.maxZoom, 8, 'a wide swath adds no steps');
   await settle();
-  assert.ok($('#cockpit-orbital-sensor'), 'the SENSOR step is offered');
-  assert.equal(press(cockpit, 's').defaultPrevented, true);
+  const button = $('#cockpit-orbital-sensor');
+  assert.ok(button, 'the SENSOR step is offered');
+  assert.equal(button.getAttribute('aria-keyshortcuts'), null, 'no key');
+  assert.doesNotMatch(button.title, /\(S\)/);
+  button.click();
   const zoom = store.orbital.zoom;
   assert.ok(zoom > 4 && zoom < 8, String(zoom));
   assert.ok(Math.abs(store.orbital.footprintKm - 185) < 1, 'view = swath');
@@ -1061,7 +1062,23 @@ test("the SENSOR step and S frame a wide sensor's swath", async (t) => {
   press(cockpit, '-');
   assert.equal(store.orbital.zoom, 2);
   $('#cockpit-orbital-sensor').click();
-  assert.equal(store.orbital.zoom, zoom, 'the button takes the same step');
+  assert.equal(store.orbital.zoom, zoom, 'the button takes it again');
+});
+
+test('S does nothing in an orbital view, even with a SENSOR step', async (t) => {
+  const { $, cockpit, store } = await orbitAt(t, { satellite: LANDSAT });
+  await settle();
+  assert.ok($('#cockpit-orbital-sensor'), 'the SENSOR step is offered');
+  for (const key of ['s', 'S']) {
+    const event = press(cockpit, key, { shiftKey: key === 'S' });
+    assert.equal(event.defaultPrevented, false, key);
+    assert.equal(store.orbital.zoom, 1, key);
+  }
+  assert.doesNotMatch(
+    document.querySelector('.cockpit-help')?.textContent ?? '',
+    /SENSOR/,
+    'no key hint',
+  );
 });
 
 test('an unconfirmed sensor swath is drawn but adds no zoom steps', async (t) => {

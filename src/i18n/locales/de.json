@@ -3174,8 +3174,6 @@
   "SENSOR SWATH {value} KM": "SENSORSTREIFEN {value} KM",
   "SENSOR": "SENSOR",
   "Zoom to the imaging sensor swath": "Auf den Streifen des Bildsensors zoomen",
-  "Zoom to the imaging sensor swath (S)": "Auf den Streifen des Bildsensors zoomen (S)",
-  "S SENSOR": "S SENSOR",
   "<1 H OLD": "<1 STD ALT",
   "{value} H OLD": "{value} STD ALT",
   "{value} D OLD": "{value} T ALT",

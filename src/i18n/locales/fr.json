@@ -3250,8 +3250,6 @@
   "SENSOR SWATH {value} KM": "FAUCHÉE CAPTEUR {value} KM",
   "SENSOR": "CAPTEUR",
   "Zoom to the imaging sensor swath": "Zoomer sur la fauchée du capteur imageur",
-  "Zoom to the imaging sensor swath (S)": "Zoomer sur la fauchée du capteur imageur (S)",
-  "S SENSOR": "S CAPTEUR",
   "<1 H OLD": "IL Y A <1 H",
   "{value} H OLD": "IL Y A {value} H",
   "{value} D OLD": "IL Y A {value} J",
