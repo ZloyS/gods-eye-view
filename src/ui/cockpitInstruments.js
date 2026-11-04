@@ -11,6 +11,7 @@ import {
   cockpitAltitudeDisplayFt,
   cockpitUiUpdateDue,
   compassDivisions,
+  compassMarkerSlot,
   formatAltitudeRulerTick,
   formatCompassDivision,
   formatCockpitEmergency,
@@ -86,6 +87,7 @@ export function publishInstrumentsView() {
     speedRim: rim(view.speedRim),
     altitudeRim: rim(view.altitudeRim),
     compass: view.compass.map((division) => ({ ...division })),
+    compassMarkers: { ...view.compassMarkers },
     look: { ...view.look },
   });
 }
@@ -193,6 +195,7 @@ export function updateHud(
     slot: index - 3,
     label: compassPointLabel(formatCompassDivision(division)),
   }));
+  view.compassMarkers = { prograde: null, retrograde: null };
   view.clock = new Date().toISOString().slice(11, 19) + 'Z';
   const lat = Number.isFinite(info.latitude)
     ? formatCockpitCoordinate(info.latitude, 'N', 'S')
@@ -282,10 +285,17 @@ function updateVesselHud(info, nowMs, forceContext) {
     value: heading,
     immediate: forceContext,
   };
-  view.compass = compassDivisions(heading).map((division, index) => ({
+  // Looking around turns the tape with the camera; the readout above it
+  // keeps the ship's heading, and the bow and stern marks stay on the ship.
+  const viewHeading = normalizeHeading(heading + (this.lookView?.yawDeg ?? 0));
+  view.compass = compassDivisions(viewHeading).map((division, index) => ({
     slot: index - 3,
     label: compassPointLabel(formatCompassDivision(division)),
   }));
+  view.compassMarkers = {
+    prograde: compassMarkerSlot(heading, viewHeading),
+    retrograde: compassMarkerSlot(heading + 180, viewHeading),
+  };
   view.clock = new Date().toISOString().slice(11, 19) + 'Z';
   view.position = `${formatCockpitCoordinate(info.latitude, 'N', 'S')} · ${formatCockpitCoordinate(info.longitude, 'E', 'W')}`;
   const eyeHeightM = vesselCameraProfile(info).upM;

@@ -615,6 +615,53 @@ test('the bridge view pitches no further than straight up or down', async (t) =>
   assert.equal(store.instruments.look.readout, 'LOOK DOWN 90°');
 });
 
+test('the heading tape follows the bridge look; bow and stern marks stay on the ship', async (t) => {
+  const clock = manualClock(t, START_MS);
+  const { cockpit, shots, store, $ } = await bridgeAt(t, clock);
+  const tape = async () => {
+    frames(cockpit, clock, shots, 40);
+    await settle();
+    const { compass, compassMarkers, heading } = store.instruments;
+    return {
+      centre: compass.find((division) => division.slot === 0).label,
+      heading: heading.value,
+      ...compassMarkers,
+    };
+  };
+  // Over the bow: the tape centres on the ship's heading, east.
+  let reading = await tape();
+  assert.equal(reading.centre, 'E');
+  assert.equal(reading.prograde, 0);
+  assert.equal(reading.retrograde, null, 'the stern is off the tape');
+  assert.equal($('.cockpit-compass-retrograde'), null);
+  const bow = $('.cockpit-compass-prograde');
+  assert.equal(bow.getAttribute('aria-hidden'), 'true');
+  assert.equal(bow.style.getPropertyValue('--slot'), '0');
+  // Turned to port onto north: the tape follows the camera, the HDG readout
+  // keeps the ship's heading and both marks sit at their relative bearings.
+  press(cockpit, 'ArrowLeft', { shiftKey: true });
+  press(cockpit, 'ArrowLeft', { shiftKey: true });
+  reading = await tape();
+  assert.equal(reading.centre, 'N');
+  near(reading.heading, RECORD.heading, 'the HDG readout', 1e-6);
+  near(reading.prograde, 3, 'the bow, 90° to starboard', 1e-6);
+  near(reading.retrograde, -3, 'the stern, 90° to port', 1e-6);
+  assert.equal(
+    $('.cockpit-compass-retrograde').getAttribute('aria-hidden'),
+    'true',
+  );
+  // Further round: the bow leaves the tape, the stern comes under W.
+  press(cockpit, 'ArrowLeft', { shiftKey: true });
+  reading = await tape();
+  assert.equal(reading.prograde, null);
+  near(reading.retrograde, -2, 'the stern, under W', 1e-6);
+  assert.equal($('.cockpit-compass-prograde'), null);
+  assert.equal(
+    $('.cockpit-compass-retrograde').style.getPropertyValue('--slot'),
+    String(reading.retrograde),
+  );
+});
+
 test('a held arrow keeps turning the bridge view', async (t) => {
   const clock = manualClock(t, START_MS);
   const { cockpit } = await bridgeAt(t, clock);
@@ -754,6 +801,16 @@ test('arrows do nothing new in an aircraft cockpit', async (t) => {
   assert.deepEqual(cockpit.lookTarget, { yawDeg: 0, pitchDeg: -2 });
   assert.equal(store.instruments.look.offset, false);
   assert.equal(document.querySelector('.cockpit-look'), null);
+  // The tape stays on the aircraft's heading, with no bow or stern marks.
+  const centre = store.instruments.compass.find(
+    (division) => division.slot === 0,
+  );
+  assert.equal(centre.label, '060');
+  assert.deepEqual(store.instruments.compassMarkers, {
+    prograde: null,
+    retrograde: null,
+  });
+  assert.equal(document.querySelector('.cockpit-compass-marker'), null);
   assert.doesNotMatch(
     document.querySelector('.cockpit-help').textContent,
     /ARROWS LOOK/,

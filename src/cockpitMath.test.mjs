@@ -11,6 +11,7 @@ import {
   cockpitSurfaceWaitExpired,
   cockpitUiUpdateDue,
   compassDivisions,
+  compassMarkerSlot,
   formatAltitudeRulerTick,
   formatCockpitContextScope,
   formatCockpitEmergency,
@@ -149,6 +150,17 @@ test('slewHeading follows the shortest arc across north', () => {
 
 test('compass divisions remain ordered across north', () => {
   assert.deepEqual(compassDivisions(359), [270, 300, 330, 0, 30, 60, 90]);
+});
+
+test('compass marks sit in division slots off the tape centre, or off it', () => {
+  // A tape centred on 0 (heading 350 rounds to N) spans 270 to 90.
+  assert.equal(compassMarkerSlot(0, 350), 0);
+  assert.equal(compassMarkerSlot(45, 350), 1.5);
+  assert.equal(compassMarkerSlot(270, 350), -3);
+  assert.equal(compassMarkerSlot(90, 350), 3);
+  assert.equal(compassMarkerSlot(100, 350), null);
+  assert.equal(compassMarkerSlot(180, 350), null);
+  assert.equal(compassMarkerSlot(Number.NaN, 0), null);
 });
 
 test('compass labels use cardinals where exact and degrees elsewhere', () => {

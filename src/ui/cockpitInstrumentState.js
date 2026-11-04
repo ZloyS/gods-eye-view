@@ -68,6 +68,9 @@ export function createInstrumentState() {
     speedRim: createRimState('---'),
     altitudeRim: createRimState('-----'),
     compass: [],
+    // A bridge tape's bow (prograde) and stern (retrograde) marks, in
+    // division slots off its centre; null when off the tape or not a bridge.
+    compassMarkers: { prograde: null, retrograde: null },
     // A bridge view turned off the bow: whether it is, the target yaw off
     // the bow (degrees, -180..180, starboard positive) and its worded readout.
     look: { offset: false, yawDeg: 0, readout: '' },

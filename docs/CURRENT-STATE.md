@@ -1395,7 +1395,11 @@ The HUD keeps its frame, vision styles, briefing, weather and Display/Radio
 utilities. It names the ship, reads `{type} · LIVE AIS · EYE {height}`, shows
 speed over ground in knots, true heading and course over ground in place of
 altitude, hides the altitude tape, and shows the crew-entered AIS destination as
-a Reported Voyage card without an origin or direction arrow. The bridge radar
+a Reported Voyage card without an origin or direction arrow. When the view is
+turned off the bow, the heading tape turns with the camera while the readout
+above it keeps the ship's true heading; a ring with a centre dot marks the bow
+(prograde) and a ring with a cross the stern (retrograde) wherever they fall on
+the tape. The bridge radar
 shows nearby AIS ships heading-up and opens at 3 NM
 (`DEFAULT_RADAR_RANGE_NM` in `src/cockpitRadar.js`); its range button steps
 3, 6, 12 and 24 NM and the chosen range is kept across bridges. Contact

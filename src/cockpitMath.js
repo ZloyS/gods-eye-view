@@ -176,6 +176,20 @@ export function compassDivisions(heading) {
   );
 }
 
+/**
+ * Where a heading falls on the `compassDivisions(tapeHeading)` tape: its
+ * offset from the centre division in division slots (30 degrees each), or
+ * null when it lies beyond the outer divisions.
+ * @param {number} heading Degrees true.
+ * @param {number} tapeHeading The heading the tape is centred on.
+ * @returns {?number}
+ */
+export function compassMarkerSlot(heading, tapeHeading) {
+  if (!Number.isFinite(heading) || !Number.isFinite(tapeHeading)) return null;
+  const slot = relativeBearing(heading, compassDivisions(tapeHeading)[3]) / 30;
+  return Math.abs(slot) <= 3 ? slot : null;
+}
+
 /** Format a compass division as a cardinal/intercardinal label or degrees. */
 export function formatCompassDivision(heading) {
   const normalized = normalizeHeading(heading);
