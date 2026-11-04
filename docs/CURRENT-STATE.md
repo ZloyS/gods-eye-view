@@ -1446,7 +1446,7 @@ the satellite's live altitude and the window's shape is still at least as
 wide as that swath (`orbitalMaxZoom` in `src/cockpitOrbital.js`); when the
 cap falls below the zoom shown, the view steps back to it. Unconfirmed
 swaths add no steps. The sensor's swath is drawn to scale as a strip along
-the ground track with a SENSOR SWATH readout, and a SENSOR button (`S`) zooms
+the ground track with a SENSOR SWATH readout, and a SENSOR button zooms
 to exactly that width when it lies between 1× and the cap; strip, readout
 and SENSOR are hidden while the view is tilted off nadir. Each sensor value
 cites the operator's or agency's own pages for its platform. The arrows tilt the view off nadir in 5° steps
