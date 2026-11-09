@@ -86,12 +86,6 @@ const northLetterStyle = computed(() => {
     : null;
 });
 
-const sensorStripStyle = computed(() => {
-  const fraction = sensor.value?.stripFraction;
-  return finite(fraction) && fraction > 0
-    ? { width: `${(fraction * 100).toFixed(3)}%` }
-    : null;
-});
 const sensorText = computed(() => {
   const km = sensor.value?.swathKm;
   if (!finite(km)) return '';
@@ -282,8 +276,6 @@ const lensStyle = computed(() => {
           <span v-if="trackUp" class="cockpit-orbital-north-letter" :style="northLetterStyle">{{ t('N') }}</span>
         </span>
       </div>
-      <!-- The imaging sensor's swath, to scale across the view. -->
-      <div v-if="sensorStripStyle" class="cockpit-orbital-sensor-strip" :style="sensorStripStyle" aria-hidden="true"></div>
       <!-- Under the vision selector: where the ground track is. -->
       <p v-if="placeText" id="cockpit-orbital-over" class="cockpit-orbital-over"><span>{{ t('CURRENTLY OVER') }}</span> <strong>{{ placeText }}</strong></p>
       <div class="cockpit-orbital-readout">

@@ -1658,16 +1658,29 @@ the satellite's live altitude and the window's shape is still at least as
 wide as that swath (`orbitalMaxZoom` in `src/cockpitOrbital.js`); when the
 cap falls below the zoom shown, the view steps back to it. Unconfirmed
 swaths add no steps, but are still drawn, read out and offered to SENSOR.
-The sensor's swath is drawn to scale as a strip along the ground track (its
-width follows the view through a zoom step, not ahead of it) with
-a SENSOR SWATH readout, and a SENSOR button zooms to exactly that width when
-it lies between 1× and the cap. No strip is drawn for a geostationary view
-(no ground track; its sensors image areas, not strips) or a SAR (it images
-to one side of nadir, not under it); the readout stays. Tilted off nadir
-the strip stays (view and swath widen alike), the readout scales as the swath
-readout does (`SENSOR SWATH ≈ 191 KM`), and SENSOR, a nadir framing, is
-hidden; tilted past the Earth's limb neither the sensor nor the swath
-reads. A swath is confirmed only on the operator's, an agency's (ESA's
+The sensor's swath is drawn on the ground (`src/ui/cockpitOrbitalSwath.js`):
+a translucent strip as wide as its narrowest swath with dashed edges, along
+the satellite's ground track from 8 minutes behind it to 8 minutes ahead,
+far enough to reach the Earth's limb in a view tilted along the track. The
+satellites layer propagates the track as it does the dot
+(`getCockpitGroundTrack`, on the world clock). The strip is redrawn around
+the satellite every 30 s of its time (at once after a world clock jump), one
+build at a time: a new strip replaces the old once built, and is dropped
+instead if the satellite has meanwhile left the stretch it covers (a clock
+played back fast), so builds never queue. A strip the satellite has left is
+taken away at once, whatever happens to the next build. The fill is one quad
+per 6 s step between the edges; a quad over a pole is left out, so a swath
+wider than the distance from its orbit's highest point to the pole (MODIS,
+VIIRS) leaves a gap of one step there. It sits on the imagery or 3D tiles,
+takes no clicks, and goes with the satellite, its sensor or the view. A SENSOR SWATH readout goes with it, and a SENSOR button
+zooms to exactly that width when it lies between 1× and the cap. No strip
+is drawn for a geostationary view (no ground track; its sensors image
+areas, not strips) or a SAR (it images to one side of nadir, not under it);
+the readout stays. The strip marks where the sensor images, under the
+satellite, wherever the view looks. Tilted off nadir the readout scales as
+the swath readout does (`SENSOR SWATH ≈ 191 KM`), and SENSOR, a nadir
+framing, is hidden; tilted past the Earth's limb neither the sensor nor the
+swath reads. A swath is confirmed only on the operator's, an agency's (ESA's
 eoPortal included) or an academic page for its platform. From
 16×, with flat imagery on the globe (not Google 3D tiles) and the view at
 nadir, every 2 s the view asks the base imagery layer for the tiles it will

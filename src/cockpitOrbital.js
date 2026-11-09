@@ -160,19 +160,6 @@ export function sensorSwathZoom(altitudeM, sensorSwathKm, aspect, maxZoom) {
 }
 
 /**
- * How much of the view's width a sensor swath covers, for the strip drawn
- * to scale in the reticle: 0..1, 1 when the swath fills the view or more.
- * @param {number|null|undefined} sensorSwathKm
- * @param {number|null|undefined} viewKm The view's current ground width.
- * @returns {number|null} Null without both widths.
- */
-export function sensorStripFraction(sensorSwathKm, viewKm) {
-  if (!Number.isFinite(sensorSwathKm) || sensorSwathKm <= 0) return null;
-  if (!Number.isFinite(viewKm) || viewKm <= 0) return null;
-  return Math.min(1, sensorSwathKm / viewKm);
-}
-
-/**
  * Angular radius of the Earth's disk seen from an altitude, radians.
  * @param {number} altitudeM Height above the mean sphere, metres.
  * @returns {number} Half-angle from nadir to the limb (π/2 at the surface).
@@ -641,6 +628,105 @@ export function destinationPoint(latDeg, lonDeg, bearingDeg, distanceM) {
     );
   const lon = ((((toDegrees(lon2) + 180) % 360) + 360) % 360) - 180;
   return { lat: toDegrees(lat2), lon };
+}
+
+/**
+ * The initial great-circle bearing from one point toward another, degrees
+ * clockwise from north, on a sphere.
+ * @param {{lat: number, lon: number}} from
+ * @param {{lat: number, lon: number}} to
+ * @returns {number} 0..360.
+ */
+export function initialBearingDeg(from, to) {
+  const lat1 = toRadians(from.lat);
+  const lat2 = toRadians(to.lat);
+  const dLon = toRadians(to.lon - from.lon);
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x =
+    Math.cos(lat1) * Math.sin(lat2) -
+    Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+  return (toDegrees(Math.atan2(y, x)) + 360) % 360;
+}
+
+/**
+ * The edges of an imaging swath along a ground track: every track point
+ * moved half the swath to each side, square to the track there (its
+ * bearing toward the next point; the last point keeps the bearing it
+ * arrived on). Left and right as seen looking along the track.
+ * @param {Array<{lat: number, lon: number}>} track Sub-satellite points in
+ *   time order.
+ * @param {number} swathKm The swath's full width.
+ * @returns {{left: Array<{lat: number, lon: number}>,
+ *   right: Array<{lat: number, lon: number}>}|null} Null without two points
+ *   or a width.
+ */
+export function swathEdges(track, swathKm) {
+  if (!Array.isArray(track) || track.length < 2) return null;
+  if (!Number.isFinite(swathKm) || swathKm <= 0) return null;
+  const halfM = (swathKm * 1000) / 2;
+  const left = [];
+  const right = [];
+  const last = track.length - 1;
+  for (let i = 0; i <= last; i += 1) {
+    const point = track[i];
+    const bearing =
+      i < last
+        ? initialBearingDeg(point, track[i + 1])
+        : (initialBearingDeg(point, track[i - 1]) + 180) % 360;
+    left.push(destinationPoint(point.lat, point.lon, bearing - 90, halfM));
+    right.push(destinationPoint(point.lat, point.lon, bearing + 90, halfM));
+  }
+  return { left, right };
+}
+
+/** The unit vector toward a point on the sphere, Earth-centred. */
+function unitVector({ lat, lon }) {
+  const phi = toRadians(lat);
+  const lambda = toRadians(lon);
+  return [
+    Math.cos(phi) * Math.cos(lambda),
+    Math.cos(phi) * Math.sin(lambda),
+    Math.sin(phi),
+  ];
+}
+
+/**
+ * Whether a pole lies inside a small convex polygon on the sphere: on the
+ * same side of every edge's great circle. Edges whose great circle runs
+ * through the poles (along a meridian) do not decide.
+ * @param {Array<{lat: number, lon: number}>} points Corners in order.
+ * @returns {boolean}
+ */
+export function polygonHoldsPole(points) {
+  const vectors = points.map(unitVector);
+  // The pole's side of edge a→b is the sign of the z part of a × b.
+  const sides = vectors
+    .map((a, i) => {
+      const b = vectors[(i + 1) % vectors.length];
+      return Math.sign(a[0] * b[1] - a[1] * b[0]);
+    })
+    .filter((side) => side !== 0);
+  return sides.length >= 3 && sides.every((side) => side === sides[0]);
+}
+
+/**
+ * The swath as one quad per track step: `left[i]`, `left[i + 1]`,
+ * `right[i + 1]`, `right[i]`. Neighbours share their corners exactly, so
+ * the quads tile the strip with no gaps or overlaps. A quad holding a pole
+ * is left out: Cesium cannot triangulate it, and it would take the whole
+ * fill with it. Only a swath wider than the distance from its orbit's
+ * highest point to the pole has one.
+ * @param {{left: Array<{lat: number, lon: number}>,
+ *   right: Array<{lat: number, lon: number}>}} edges From `swathEdges`.
+ * @returns {Array<Array<{lat: number, lon: number}>>}
+ */
+export function swathQuads({ left, right }) {
+  const quads = [];
+  for (let i = 0; i < left.length - 1; i += 1) {
+    const quad = [left[i], left[i + 1], right[i + 1], right[i]];
+    if (!polygonHoldsPole(quad)) quads.push(quad);
+  }
+  return quads;
 }
 
 /**

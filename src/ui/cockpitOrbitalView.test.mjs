@@ -1052,13 +1052,10 @@ test('an imaging satellite zooms past 8x as far as its sensor swath', async (t) 
   await settle();
   assert.equal($('#cockpit-orbital-zoom-in').disabled, true);
   assert.match($('.cockpit-orbital-zoom').textContent, /64×/);
-  // The swath, to scale: 13.1 km of a ~20 km view.
   assert.match(
     $('.cockpit-orbital-sensor-swath').textContent,
     /SENSOR SWATH 13\.1 KM/,
   );
-  const width = parseFloat($('.cockpit-orbital-sensor-strip').style.width);
-  assert.ok(width > 50 && width < 100, String(width));
   // The swath is narrower than the 64x view: no SENSOR step to take.
   assert.equal($('#cockpit-orbital-sensor'), null);
 });
@@ -1086,14 +1083,13 @@ test("the SENSOR step frames a wide sensor's swath", async (t) => {
   assert.equal(store.orbital.zoom, zoom, 'the button takes it again');
 });
 
-test('off nadir the sensor strip stays and its swath reads approximate', async (t) => {
+test('off nadir the sensor swath reads approximate', async (t) => {
   const { $, cockpit, store } = await orbitAt(t, { satellite: LANDSAT });
   await settle();
   assert.equal(
     $('.cockpit-orbital-sensor-swath').textContent,
     'SENSOR SWATH 185 KM',
   );
-  const nadirWidth = $('.cockpit-orbital-sensor-strip').style.width;
   press(cockpit, 'ArrowRight');
   press(cockpit, 'ArrowRight');
   await settle();
@@ -1102,11 +1098,6 @@ test('off nadir the sensor strip stays and its swath reads approximate', async (
   const text = $('.cockpit-orbital-sensor-swath').textContent;
   const km = Number(text.match(/^SENSOR SWATH ≈ ([\d.]+) KM$/)[1]);
   assert.ok(Math.abs(km - 185 / Math.cos((10 * Math.PI) / 180) ** 2) < 0.1);
-  assert.equal(
-    $('.cockpit-orbital-sensor-strip').style.width,
-    nadirWidth,
-    'the strip keeps its share of the view',
-  );
   assert.equal($('#cockpit-orbital-sensor'), null, 'no SENSOR step tilted');
   press(cockpit, 'Home');
   await settle();
@@ -1159,27 +1150,6 @@ function imageryGlobe(viewer, { requestImage } = {}) {
 }
 
 const WORLDVIEW_ON_TRACK = Object.freeze({ ...WORLDVIEW, groundTrackDeg: 52 });
-
-test('the sensor strip follows the view through a zoom step, not ahead of it', async (t) => {
-  const { cockpit, store, clock } = await orbitAt(t, {
-    satellite: WORLDVIEW,
-    reducedMotion: false,
-  });
-  const strip = () => store.orbital.sensor.stripFraction;
-  const atOne = strip();
-  assert.ok(atOne > 0 && atOne < 1);
-  press(cockpit, '+');
-  cockpit.update();
-  near(strip(), atOne, 'the step starts at 1x, and so does the strip');
-  clock.advance(ORBITAL_ZOOM_TRANSITION_MS / 2);
-  cockpit.update();
-  const midway = strip();
-  clock.advance(ORBITAL_ZOOM_TRANSITION_MS + 1000);
-  cockpit.update();
-  const atTwo = strip();
-  assert.ok(atTwo > atOne * 1.5, 'twice the zoom, about twice the share');
-  assert.ok(midway > atOne && midway < atTwo, 'part-way through the step');
-});
 
 test('from 16x the imagery ahead of the ground track is pre-loaded', async (t) => {
   const { cockpit, viewer, store, clock } = await orbitAt(t, {
@@ -1502,21 +1472,46 @@ const GEO_IMAGER = Object.freeze({
   }),
 });
 
-test('looking past the limb shows no sensor swath; a GEO view draws no strip', async (t) => {
+test('looking past the limb shows no sensor swath', async (t) => {
   const { cockpit, store } = await orbitAt(t, { satellite: GEO_IMAGER });
   assert.ok(store.orbital.sensor, 'the sensor reads at nadir');
-  assert.equal(
-    store.orbital.sensor.stripFraction,
-    null,
-    'no ground track, no strip',
-  );
   for (let step = 0; step < 3; step += 1) press(cockpit, 'ArrowRight');
   await settle();
   assert.equal(store.orbital.look.swathKm, null);
   assert.equal(store.orbital.sensor, null, 'nothing below to sense');
 });
 
-test('a SAR swath reads but draws no strip under nadir', async (t) => {
+test('a matched sensor draws its swath on the ground until the view ends', async (t) => {
+  // The layer's subject carries the time its position is at.
+  const { cockpit, viewer, satellites, clock } = await orbitAt(t, {
+    satellite: { ...LANDSAT, atMs: START_MS },
+  });
+  // A line appearance's render state wants a WebGL context's limits.
+  const width = Cesium.ContextLimits._maximumAliasedLineWidth;
+  Cesium.ContextLimits._maximumAliasedLineWidth = 1;
+  const primitives = new Cesium.PrimitiveCollection();
+  viewer.scene.groundPrimitives = primitives;
+  t.after(() => {
+    Cesium.ContextLimits._maximumAliasedLineWidth = width;
+    primitives.destroy();
+  });
+  const windows = [];
+  satellites.getCockpitGroundTrack = (window) => {
+    windows.push(window);
+    return [0, 1, 2].map((i) => ({
+      latitude: LANDSAT.latitude - i * 0.4,
+      longitude: LANDSAT.longitude - i * 0.05,
+    }));
+  };
+  clock.advance(16);
+  cockpit.update();
+  assert.equal(windows.length, 1, 'the layer is asked for the ground track');
+  assert.equal(primitives.length, 2, 'a fill and its edges');
+  cockpit.exit();
+  assert.equal(primitives.length, 0, 'gone with the orbital view');
+});
+
+test('a SAR swath reads in the HUD', async (t) => {
   const { store } = await orbitAt(t, {
     satellite: {
       ...WORLDVIEW,
@@ -1524,7 +1519,6 @@ test('a SAR swath reads but draws no strip under nadir', async (t) => {
     },
   });
   assert.ok(store.orbital.sensor.swathKm > 0);
-  assert.equal(store.orbital.sensor.stripFraction, null);
 });
 
 test('exit cancels pending pre-loads, and a dropped one is asked again', async (t) => {

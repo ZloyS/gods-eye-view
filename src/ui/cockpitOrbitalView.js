@@ -25,7 +25,6 @@ import {
   orbitalBaseFovRad,
   orbitalMaxZoom,
   previousOrbitalZoom,
-  sensorStripFraction,
   sensorSwathZoom,
   tilesForPoints,
   wheelZoomStep,
@@ -49,6 +48,7 @@ import {
   updateOrbitalFocus,
 } from './cockpitOrbitalFocus.js';
 import { orbitalEyePosition } from './cockpitOrbitalSatellites.js';
+import { clearOrbitalSwath, syncOrbitalSwath } from './cockpitOrbitalSwath.js';
 import {
   COCKPIT_CONTEXT_UPDATE_MS,
   COCKPIT_HUD_UPDATE_MS,
@@ -101,7 +101,8 @@ export function beginOrbital() {
     previousUp: null,
     savedFov: Number.isFinite(frustum?.fov) ? frustum.fov : null,
     altitudeM: null,
-    verticalFov: null,
+    // The sensor swath drawn on the ground (src/ui/cockpitOrbitalSwath.js).
+    swath: null,
     lastBriefMs: 0,
     lookTarget: { ...NADIR_LOOK },
     lookView: { ...NADIR_LOOK },
@@ -132,6 +133,7 @@ export function endOrbital() {
   // Pre-loads still queued or in flight are for a view no longer shown.
   for (const request of state.prefetchRequests) request.cancel?.();
   state.prefetchRequests.clear();
+  clearOrbitalSwath.call(this, state);
   const frustum = this.viewer.camera?.frustum;
   if (frustum && state.savedFov !== null) frustum.fov = state.savedFov;
   // Back to the map the operator had, unless they picked another meanwhile.
@@ -245,7 +247,6 @@ function applyFov(state, altitudeM, nowMs) {
     state.transition = null;
     reading.transition = IDLE_TRANSITION;
   }
-  state.verticalFov = reading.fov;
   const frustum = this.viewer.camera?.frustum;
   if (frustum && 'fov' in frustum) {
     const aspect = Number.isFinite(frustum.aspectRatio)
@@ -348,6 +349,7 @@ export function updateOrbital(nowMs) {
     },
   });
   this.lastSubjectInfo = info;
+  syncOrbitalSwath.call(this, info);
   if (
     zoomStepping ||
     cockpitUiUpdateDue(nowMs, this.lastHudUpdateMs, COCKPIT_HUD_UPDATE_MS)
@@ -631,11 +633,6 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
     : canvasAspect(this.viewer);
   const settledFov = fovForZoom(orbitalBaseFovRad(info.altitudeM), state.zoom);
   const footprintKm = footprintWidthKm(info.altitudeM, settledFov, aspect);
-  // The strip is drawn over the picture, so it follows the view as a step
-  // zooms (republished every frame then), not the step it is heading for.
-  const shownKm = Number.isFinite(state.verticalFov)
-    ? footprintWidthKm(info.altitudeM, state.verticalFov, aspect)
-    : footprintKm;
   const maxZoom = orbitalMaxZoomFor.call(this, info);
   const swathKm = sensorSwathKm(info);
   const trackUp = Number.isFinite(info.groundTrackDeg);
@@ -677,23 +674,16 @@ export function publishOrbitalView(info, transition = IDLE_TRANSITION) {
     zoomSteps: ORBITAL_ZOOM_LADDER.filter((step) => step <= maxZoom),
     maxZoom,
     footprintKm: offset ? null : footprintKm,
-    // The imaging sensor's swath, drawn to scale; null without one. The
-    // SENSOR step's zoom is null when the swath lies outside 1x..maxZoom.
-    // Looking past the limb there is no ground for it to cover: no sensor.
+    // The imaging sensor's swath for the readout (it is drawn on the ground,
+    // src/ui/cockpitOrbitalSwath.js); null without one. The SENSOR step's
+    // zoom is null when the swath lies outside 1x..maxZoom. Looking past the
+    // limb there is no ground for it to cover: no sensor.
     sensor:
       swathKm === null || !seesEarth
         ? null
         : {
             label: info.sensor?.label ?? null,
             swathKm,
-            // Off nadir the view and the swath widen alike: the strip
-            // keeps its share of the frame. No strip where it would
-            // mislead: a geostationary view has no ground track to run
-            // along, and a SAR images to one side of nadir, not under it.
-            stripFraction:
-              trackUp && info.sensor?.type !== 'SAR'
-                ? sensorStripFraction(swathKm, shownKm)
-                : null,
             zoom: sensorSwathZoom(info.altitudeM, swathKm, aspect, maxZoom),
           },
     transition: { ...transition },

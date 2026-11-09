@@ -18,8 +18,11 @@ import {
   centreLinesFirst,
   offNadirSwathScale,
   orbitalMaxZoom,
-  sensorStripFraction,
+  initialBearingDeg,
+  polygonHoldsPole,
   sensorSwathZoom,
+  swathEdges,
+  swathQuads,
   viewWidthKm,
   wheelZoomStep,
   ORBITAL_WHEEL_GESTURE_GAP_MS,
@@ -318,11 +321,88 @@ test('the SENSOR step frames the swath when it lies in range', () => {
   assert.equal(sensorSwathZoom(705e3, null, WIDE, 8), null);
 });
 
-test('the sensor strip spans its share of the view', () => {
-  assert.equal(sensorStripFraction(13, 130), 0.1);
-  assert.equal(sensorStripFraction(500, 131), 1, 'clipped to the view');
-  assert.equal(sensorStripFraction(null, 131), null);
-  assert.equal(sensorStripFraction(13.1, null), null);
+test('the initial bearing reads clockwise from north', () => {
+  const near = (actual, expected) =>
+    assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} vs ${expected}`);
+  near(initialBearingDeg({ lat: 0, lon: 0 }, { lat: 1, lon: 0 }), 0);
+  near(initialBearingDeg({ lat: 0, lon: 0 }, { lat: 0, lon: 1 }), 90);
+  near(initialBearingDeg({ lat: 0, lon: 0 }, { lat: -1, lon: 0 }), 180);
+  near(initialBearingDeg({ lat: 0, lon: 0 }, { lat: 0, lon: -1 }), 270);
+  // Across the antimeridian it still heads east.
+  near(initialBearingDeg({ lat: 0, lon: 179.5 }, { lat: 0, lon: -179.5 }), 90);
+});
+
+test('a pole inside a polygon is found, and only then', () => {
+  // A ring of four points around the North Pole, and one around the South.
+  const ring = (lat) => [0, 90, 180, 270].map((lon) => ({ lat, lon }));
+  assert.equal(polygonHoldsPole(ring(85)), true);
+  assert.equal(polygonHoldsPole(ring(-85)), true);
+  // A cell between meridians and parallels: its meridian sides do not decide.
+  const cell = [
+    { lat: 80, lon: 10 },
+    { lat: 80, lon: 20 },
+    { lat: 70, lon: 20 },
+    { lat: 70, lon: 10 },
+  ];
+  assert.equal(polygonHoldsPole(cell), false);
+  // A quad high up, wide in longitude, still short of the pole.
+  assert.equal(
+    polygonHoldsPole([
+      { lat: 84, lon: -120 },
+      { lat: 84, lon: 120 },
+      { lat: 70, lon: 120 },
+      { lat: 70, lon: -120 },
+    ]),
+    false,
+  );
+});
+
+test('the swath is tiled by one quad per step, leaving out a quad over a pole', () => {
+  // The track of a 98.2° orbit near its highest point, 81.8°N: a great
+  // circle from the equator heading 8.2°, sampled every 40 km.
+  const track = Array.from({ length: 161 }, (_, i) =>
+    destinationPoint(0, 0, 8.2, (6800 + i * 40) * 1000),
+  );
+  const narrow = swathEdges(track, 185);
+  const quads = swathQuads(narrow);
+  assert.equal(
+    quads.length,
+    track.length - 1,
+    'a narrow swath misses the pole',
+  );
+  quads.forEach((quad, i) =>
+    assert.deepEqual(quad, [
+      narrow.left[i],
+      narrow.left[i + 1],
+      narrow.right[i + 1],
+      narrow.right[i],
+    ]),
+  );
+  // 2,330 km wide (MODIS): one edge passes the pole, 912 km from the apex.
+  const wide = swathQuads(swathEdges(track, 2330));
+  assert.equal(wide.length, track.length - 2, 'only the quad over the pole');
+  assert.ok(wide.every((quad) => !polygonHoldsPole(quad)));
+});
+
+test('the swath edges run half the swath either side, square to the track', () => {
+  // A track heading north-east, 40 km a step.
+  const track = [0, 1, 2, 3].map((i) =>
+    destinationPoint(30, -97, 45, i * 40_000),
+  );
+  const { left, right } = swathEdges(track, 185);
+  assert.equal(left.length, track.length);
+  assert.equal(right.length, track.length);
+  track.forEach((point, i) => {
+    assert.ok(Math.abs(greatCircleKm(point, left[i]) - 92.5) < 0.01);
+    assert.ok(Math.abs(greatCircleKm(point, right[i]) - 92.5) < 0.01);
+    assert.ok(Math.abs(greatCircleKm(left[i], right[i]) - 185) < 0.1);
+    // Left of a north-east track is north-west of it, right is south-east.
+    assert.ok(left[i].lat > point.lat && left[i].lon < point.lon);
+    assert.ok(right[i].lat < point.lat && right[i].lon > point.lon);
+  });
+  assert.equal(swathEdges(track.slice(0, 1), 185), null, 'one point');
+  assert.equal(swathEdges(track, 0), null);
+  assert.equal(swathEdges(null, 185), null);
 });
 
 test('the wheel steps once per notch and sums a trackpad swipe', () => {

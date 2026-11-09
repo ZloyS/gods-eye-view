@@ -13,6 +13,7 @@ import { createInteraction } from './interaction.js';
 import { createIngestion } from './ingestion.js';
 import {
   COCKPIT_ORBIT_DIM_FACTOR,
+  GROUND_TRACK_MAX_POINTS,
   applyOrbitPathAlpha,
   createCockpitSubject,
   satelliteCockpitInfo,
@@ -198,6 +199,50 @@ test('no subject while the layer is off or nothing is tracked', async (t) => {
   f.state._enabled = false;
   assert.equal(f.methods.getCockpitSubject(), null);
   assert.equal(f.methods.getCockpitPosition(), null);
+});
+
+test('the ground track is the tracked satellite propagated over the window', async (t) => {
+  const f = await fixture(t);
+  const window = { fromMs: Date.UTC(2026, 9, 17), toMs: 0, stepMs: 10_000 };
+  window.toMs = window.fromMs + 60_000;
+  assert.equal(
+    f.methods.getCockpitGroundTrack(window),
+    null,
+    'nothing tracked',
+  );
+  f.track(ISS_NORAD);
+  const track = f.methods.getCockpitGroundTrack(window);
+  assert.equal(track.length, 7, 'both ends and every step between');
+  const sat = f.state._catalog.get(ISS_NORAD);
+  track.forEach((point, i) => {
+    const expected = f.parts.orbits.propagatePosition(
+      sat.satrec,
+      new Date(window.fromMs + i * window.stepMs),
+    );
+    assert.equal(point.latitude, expected.latitude);
+    assert.equal(point.longitude, expected.longitude);
+  });
+  // About 7 km/s over the ground: 10 s apart, 60 to 80 km.
+  const [a, b] = track;
+  const km =
+    Cesium.Cartesian3.distance(
+      Cesium.Cartesian3.fromDegrees(a.longitude, a.latitude),
+      Cesium.Cartesian3.fromDegrees(b.longitude, b.latitude),
+    ) / 1000;
+  assert.ok(km > 60 && km < 80, `${km} km`);
+
+  const long = { ...window, toMs: window.fromMs + 1e9, stepMs: 1000 };
+  assert.equal(
+    f.methods.getCockpitGroundTrack(long).length,
+    GROUND_TRACK_MAX_POINTS,
+  );
+  assert.equal(f.methods.getCockpitGroundTrack({ ...window, stepMs: 0 }), null);
+  assert.equal(
+    f.methods.getCockpitGroundTrack({ ...window, toMs: window.fromMs - 1 }),
+    null,
+  );
+  f.state._enabled = false;
+  assert.equal(f.methods.getCockpitGroundTrack(window), null, 'layer off');
 });
 
 test('the tracked satellite is a subject read from the per-frame sample', async (t) => {

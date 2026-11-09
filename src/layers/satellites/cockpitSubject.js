@@ -20,6 +20,9 @@ export const SATELLITE_COCKPIT_LAYER_ID = 'satellites';
  */
 export const COCKPIT_ORBIT_DIM_FACTOR = 0.3;
 
+/** The most sub-satellite points one ground-track request returns. */
+export const GROUND_TRACK_MAX_POINTS = 512;
+
 /**
  * Write an orbit ring's alpha as a multiple of the alpha it was built with.
  * The ring's per-instance attributes exist only once Cesium has updated the
@@ -284,6 +287,44 @@ export function createCockpitSubject({ state: layerState, parts }) {
         return null;
       if (!parts.tracking._getTrackedFramePosition()) return null;
       return Cesium.Cartesian3.clone(layerState._trackedFrameCartesian, result);
+    },
+
+    /**
+     * The tracked satellite's ground track: its sub-satellite points from
+     * `fromMs` to `toMs` every `stepMs`, propagated as the dot is (SGP4, so
+     * the Earth turning under the orbit is in it). The Cockpit draws the
+     * imaging sensor's swath along it. At most GROUND_TRACK_MAX_POINTS; a
+     * time SGP4 cannot propagate (a decayed orbit) is left out, so the
+     * points may be fewer than the steps.
+     * @param {{fromMs: number, toMs: number, stepMs: number}} window Epoch ms.
+     * @returns {Array<{latitude: number, longitude: number}>|null} Null while
+     *   the layer is off, nothing is tracked or the window is not a range.
+     */
+    getCockpitGroundTrack({ fromMs, toMs, stepMs } = {}) {
+      if (!layerState._enabled || layerState._trackedNorad === null)
+        return null;
+      const sat = layerState._catalog.get(layerState._trackedNorad);
+      if (!sat?.satrec) return null;
+      if (
+        ![fromMs, toMs, stepMs].every(Number.isFinite) ||
+        stepMs <= 0 ||
+        toMs < fromMs
+      )
+        return null;
+      const count = Math.min(
+        GROUND_TRACK_MAX_POINTS,
+        Math.floor((toMs - fromMs) / stepMs) + 1,
+      );
+      const points = [];
+      for (let i = 0; i < count; i += 1) {
+        const pos = parts.orbits.propagatePosition(
+          sat.satrec,
+          new Date(fromMs + i * stepMs),
+        );
+        if (pos)
+          points.push({ latitude: pos.latitude, longitude: pos.longitude });
+      }
+      return points;
     },
 
     /**
