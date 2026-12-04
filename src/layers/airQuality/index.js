@@ -16,6 +16,7 @@ import {
   readingsInView,
   selectAirQualityOverlayCohort,
 } from './model.js';
+import { createProtoAirQuality } from './protoField.js';
 export * from './model.js';
 export { createEcccAirQualitySource } from './source.js';
 
@@ -49,6 +50,14 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
   let rowControlsListener = null;
 
   const notify = () => rowControlsListener?.();
+  // SPIKE: pollutant fields, forecast time and OpenAQ stations (protoField.js).
+  const proto = createProtoAirQuality({ notify });
+  /** AQHI discs and labels show only while AQHI is the thing on the map. */
+  const syncStations = () => {
+    const on = _enabled && !proto.fieldMode();
+    if (_markers) _markers.show = on;
+    overlayHost.setVisible(AIR_QUALITY_OVERLAY_SOURCE_ID, on);
+  };
 
   /** The camera's lon/lat rectangle in degrees, or null when unresolvable. */
   const viewRectangle = () =>
@@ -74,12 +83,17 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
       _lastError = null;
       _enabled = false;
       overlayHost.setVisible(AIR_QUALITY_OVERLAY_SOURCE_ID, false);
+      proto.init(viewer);
+    },
+
+    attachShellServices(services) {
+      proto.attachShellServices(services);
     },
 
     enable() {
       _enabled = true;
-      if (_markers) _markers.show = true;
-      overlayHost.setVisible(AIR_QUALITY_OVERLAY_SOURCE_ID, true);
+      syncStations();
+      proto.enable();
       notify();
     },
 
@@ -89,6 +103,7 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
       _request = null;
       _enabled = false;
       if (_markers) _markers.show = false;
+      proto.disable();
       overlayHost.clearSource(AIR_QUALITY_OVERLAY_SOURCE_ID);
       overlayHost.setVisible(AIR_QUALITY_OVERLAY_SOURCE_ID, false);
       notify();
@@ -184,6 +199,7 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
     },
 
     destroy() {
+      proto.destroy();
       _request?.abort();
       _request = null;
       _enabled = false;
@@ -199,6 +215,18 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
       rowControlsListener = null;
     },
 
+    /** SPIKE: pollutant, forecast step, station and detail choices. */
+    setParams(params = {}) {
+      if (!proto.setParams(params)) return false;
+      syncStations();
+      notify();
+      return true;
+    },
+
+    getParams() {
+      return proto.getParams();
+    },
+
     /**
      * Readout descriptor for the Weather panel: the band legend, and the worst
      * readings currently in view.
@@ -208,6 +236,7 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
      */
     getRowControls() {
       const provider = AIR_QUALITY_PROVIDERS.eccc;
+      if (proto.fieldMode()) return proto.controls(t(provider.label));
       const inView = readingsInView(_readings, viewRectangle(), READOUT_LIMIT);
       const newest = _readings.reduce(
         (max, reading) => Math.max(max, reading.observedMs || 0),
@@ -241,6 +270,7 @@ export function createAirQualityLayer({ source, overlayHost } = {}) {
           label: t(band.label),
         })),
         legendCategorical: true,
+        sublists: proto.sublists(),
         list: {
           ariaLabel: t('Highest air-quality readings in view'),
           items: inView.map((reading, index) => ({

@@ -36,7 +36,7 @@ onUpdated(followCurrent);
 <template>
   <ol
     ref="root"
-    class="data-row-list ui-scroll"
+    :class="['data-row-list', 'ui-scroll', { plain: list?.plain }]"
     :data-block-id="blockId"
     :hidden="!list?.items?.length"
     :aria-label="list?.ariaLabel || ''"
@@ -53,6 +53,12 @@ onUpdated(followCurrent);
         pressed-class="active"
         :title="String(item.text ?? '')"
         @click="onSelect(item)"
+        ><span
+          v-if="item.accent"
+          class="data-row-list-swatch"
+          aria-hidden="true"
+          :style="`background:${item.accent}`"
+        ></span
         ><span class="data-row-list-lead">{{ String(item.lead ?? '') }}</span
         ><span class="data-row-list-text">{{
           String(item.text ?? '')

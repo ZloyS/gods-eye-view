@@ -80,7 +80,10 @@ function legendView(legend) {
     /><component
       :is="rootTag(block)"
       v-else
-      :class="`rail-card-${block.type}`"
+      :class="[
+        `rail-card-${block.type}`,
+        block.type === 'tiles' ? 'view-context__world' : null,
+      ]"
       :data-block-id="block.id"
       :hidden="
         block.type === 'legend' ? !legendView(block.legend).visible : undefined
@@ -188,6 +191,47 @@ function legendView(legend) {
             action.hint || ''
           }}</span></template
         ></template
+      ><template v-else-if="block.type === 'tiles'"
+        ><h4
+          >{{ block.title
+          }}<span class="rail-card-tiles-sub" :hidden="!block.subtitle">{{
+            block.subtitle || ''
+          }}</span></h4
+        ><div class="view-context__world-grid"
+          ><UiButton
+            v-for="tile in block.tiles || []"
+            :key="tile.id"
+            :class="[
+              'view-context__world-tile',
+              'rail-card-tile',
+              { 'is-active': tile.active },
+            ]"
+            :data-tile-id="tile.id"
+            :title="tile.title || undefined"
+            :aria-pressed="tile.active ? 'true' : 'false'"
+            @click="dispatch(tile, block)"
+            ><i
+              class="rail-card-tile-swatch"
+              aria-hidden="true"
+              :style="`background: ${tile.accent}`"
+            ></i
+            ><strong
+              >{{ tile.value
+              }}<small v-if="tile.note"> ({{ tile.note }})</small></strong
+            ><span>{{ tile.label }}</span></UiButton
+          ></div
+        ></template
+      ><template v-else-if="block.type === 'toggle'"
+        ><span class="rail-card-setting-label panel-title">{{ block.label }}</span
+        ><UiButton
+          class="rail-card-switch"
+          role="switch"
+          :aria-checked="block.on ? 'true' : 'false'"
+          :aria-label="block.label"
+          :data-toggle-id="block.id"
+          @click="dispatch(block, block)"
+          ><i aria-hidden="true"></i></UiButton
+      ></template
       ><template v-else
         ><div
           v-for="line in lines(block)"

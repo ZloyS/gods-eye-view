@@ -373,6 +373,25 @@ const OPTION_GROUPS = Object.freeze({
       { clouds: 'g', 'clouds-regional': 'r' },
     ),
   ]),
+  // SPIKE: the pollutant on the map travels in share links and storage.
+  'air-quality': Object.freeze([
+    enumOption(
+      'pollutant',
+      'p',
+      'aqi',
+      ['aqhi', 'aqi', 'pm25', 'pm10', 'o3', 'no2', 'so2', 'co'],
+      {
+        aqhi: 'a',
+        aqi: 'u',
+        pm25: 'f',
+        pm10: 'c',
+        o3: 'o',
+        no2: 'n',
+        so2: 's',
+        co: 'm',
+      },
+    ),
+  ]),
   wind: Object.freeze([
     enumOption('model', 'm', 'gfs', ['gfs', 'ifs'], { gfs: 'g', ifs: 'i' }),
     enumOption(
@@ -620,7 +639,8 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
   Object.freeze({
     id: 'air-quality',
     token: '4',
-    disposition: 'enabled-only',
+    disposition: 'enabled+options',
+    optionOwner: 'air-quality',
   }),
   Object.freeze({
     id: 'ais-live-vessels',

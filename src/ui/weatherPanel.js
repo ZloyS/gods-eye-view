@@ -146,7 +146,7 @@ export function createWeatherPanel({
           : historyTime(shownTime)
         : '';
     const models = active.map((entry) => {
-      const { id, icon, summary, legend = [], list } = entry;
+      const { id, icon, summary, legend = [], list, sublists = [] } = entry;
       // Discrete classes (storm geometry, AQHI bands) list swatches, not a ramp.
       const categorical = entry.legendCategorical === true;
       let detail = summary.detail;
@@ -198,17 +198,56 @@ export function createWeatherPanel({
           zeroIndex: legend.findIndex(({ label }) => label === '0'),
         },
       };
+      const settingsBlocks = summary.settings?.length
+        ? [{ id: 'settings', type: 'settings', settings: summary.settings }]
+        : [];
+      // SPIKE: titled lists. The sub-panel (all pollutants) sits under the
+      // picker; the station list keeps its place but gains a title.
+      const title = (blockId, text) => ({
+        id: blockId,
+        type: 'lines',
+        lines: [{ id: blockId, text, muted: true }],
+      });
+      // SPIKE: groups of Globe-view tiles (index, pollutants) and switch rows.
+      const sublistBlocks = sublists
+        .filter((group) => group?.tiles?.length)
+        .map((group) => ({
+          id: `tiles-${group.id}`,
+          type: 'tiles',
+          title: group.title,
+          subtitle: group.subtitle,
+          tiles: group.tiles,
+        }));
+      const toggleBlocks = (summary.toggles || []).map((toggle) => ({
+        ...toggle,
+        id: `toggle-${toggle.id}`,
+        type: 'toggle',
+      }));
+      const listBlocks = list?.items?.length
+        ? [
+            ...(list.title ? [title('list-title', list.title)] : []),
+            { id: 'list', type: 'list', list },
+          ]
+        : [];
+      const spike = id === 'air-quality';
+      // SPIKE: a result marked `lead` (a selected station) opens the card.
+      const resultBlock = summary.result
+        ? [{ ...summary.result, type: 'result' }]
+        : [];
+      const leads = Boolean(summary.result?.lead);
       const blocks = [
-        ...(list?.items?.length ? [{ id: 'list', type: 'list', list }] : []),
+        ...(leads ? resultBlock : []),
+        ...(spike ? [] : listBlocks),
         { id: 'details', type: 'lines', lines },
+        ...(spike ? settingsBlocks : []),
+        ...toggleBlocks,
         ...(legend.length ? [legendBlock] : []),
-        ...(summary.settings?.length
-          ? [{ id: 'settings', type: 'settings', settings: summary.settings }]
-          : []),
+        ...sublistBlocks,
+        ...(spike ? listBlocks : settingsBlocks),
         ...(actions.length
           ? [{ id: 'actions', type: 'actions', actions }]
           : []),
-        ...(summary.result ? [{ ...summary.result, type: 'result' }] : []),
+        ...(leads ? [] : resultBlock),
       ];
       return {
         id,
