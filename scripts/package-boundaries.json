@@ -4935,6 +4935,7 @@
       "src/workflows/coreWorkflows.js",
       "src/workflows/frozenCopy.js",
       "src/workflows/passBand.js",
+      "src/workflows/imageryPasses.js",
       "src/workflows/place.js",
       "src/workflows/placeScope.js",
       "src/workflows/registry.js",

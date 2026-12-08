@@ -464,6 +464,28 @@ function scopeRadiusKm(scope) {
 const IMAGE_SUN_DEG = 5;
 
 /**
+ * The picture Recent Imagery can show for a pass row, `{satellite, day}`, or
+ * null: a past daylight pass with the place in the swath of a satellite
+ * whose images are open. A sensor that also images at night (VIIRS) is in
+ * its swath in the dark too, but the picture Recent Imagery shows is the day
+ * one.
+ * @param {object} row A satellite_passes row.
+ * @param {'upcoming'|'recent'} section
+ * @returns {?{satellite: string, day: string}}
+ */
+export function archivePick(row, section) {
+  const satellite =
+    section === 'recent' &&
+    row?.coverage === 'swath' &&
+    row.sun_elevation_deg >= IMAGE_SUN_DEG
+      ? archiveSatelliteByNorad(row.norad)
+      : null;
+  return satellite
+    ? { satellite, day: String(row.closest).slice(0, 10) }
+    : null;
+}
+
+/**
  * One pass row of an Imaging passes run, the path it draws and, beside the
  * path, the band of its field near the place (`centre`, reaching `reachKm`).
  */
@@ -472,18 +494,9 @@ function passEvidence(row, section, centre, reachKm) {
     ? RADAR_COVERAGE_TEXT[row.coverage]?.[row.aim_side]
     : null;
   const covered = radarText ?? COVERAGE_TEXT[row.coverage];
-  // A past daylight pass with the place in the swath of a satellite whose
-  // images are open: Recent Imagery can show that day's image. A sensor that
-  // also images at night (VIIRS) is in its swath in the dark too, but the
-  // picture Recent Imagery shows is the day one.
   const track = (row.track ?? []).map(([lon, lat]) => ({ lat, lon }));
   const band = row.field ? passBands(track, row.field, centre, reachKm) : [];
-  const archive =
-    section === 'recent' &&
-    row.coverage === 'swath' &&
-    row.sun_elevation_deg >= IMAGE_SUN_DEG
-      ? archiveSatelliteByNorad(row.norad)
-      : null;
+  const imagery = archivePick(row, section);
   return {
     section,
     label: row.satellite,
@@ -519,9 +532,7 @@ function passEvidence(row, section, centre, reachKm) {
       : null,
     track,
     ...(band.length && { band }),
-    ...(archive && {
-      imagery: { satellite: archive, day: String(row.closest).slice(0, 10) },
-    }),
+    ...(imagery && { imagery }),
   };
 }
 
