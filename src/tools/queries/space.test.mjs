@@ -577,6 +577,31 @@ test('satellite passes keeps to the window, the name and the row limit asked for
   );
 });
 
+test('satellite passes searches up to ten days each way, no further', async () => {
+  const services = { satellites: grouped(), clock: CLOCK };
+  const { data } = await passesOf(services, {
+    satellite: 'SENTINEL-2',
+    hours_ahead: 240,
+    hours_back: 240,
+  });
+  const now = CLOCK.now();
+  // Past three days: what a card's next free-imagery pass needs.
+  assert.ok(
+    data.upcoming.rows.length > 0 && data.recent.rows.length > 0,
+    JSON.stringify(data),
+  );
+  for (const row of data.upcoming.rows)
+    assert.ok(Date.parse(row.rise) <= now + 240 * 3_600_000);
+  await assert.rejects(
+    passesOf(services, { satellite: 'SENTINEL-2', hours_ahead: 241 }),
+    /240/,
+  );
+  await assert.rejects(
+    passesOf(services, { satellite: 'SENTINEL-2', hours_back: 241 }),
+    /240/,
+  );
+});
+
 test('satellite passes lists low-orbit satellites only: a high one stays up for hours, so it has no passes', async () => {
   const high = elementSet('ARKTIKA-M 1', 41105, { motion: 2.006 });
   const services = {

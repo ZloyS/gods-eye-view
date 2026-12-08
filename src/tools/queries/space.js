@@ -520,8 +520,8 @@ export const satellitePasses = defineTool({
     'off-nadir angle and, for a radar, incidence), the sun then, rise and ' +
     'set, and the ground track. A radar on a standing plan (Sentinel-1) has ' +
     'a swath, not a reach. With `area` the place is judged by its outline, ' +
-    'not a circle. Default window 24 hours each way; show "all" adds edge ' +
-    'and dark passes and satellites without sensor data.',
+    'not a circle. Default window 24 hours each way, up to 240; show "all" ' +
+    'adds edge and dark passes and satellites without sensor data.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -539,8 +539,8 @@ export const satellitePasses = defineTool({
         description:
           'Satellite name, NORAD number or constellation; with a category, only matching satellites in it.',
       },
-      hours_ahead: { type: 'number', minimum: 0, maximum: 72 },
-      hours_back: { type: 'number', minimum: 0, maximum: 72 },
+      hours_ahead: { type: 'number', minimum: 0, maximum: 240 },
+      hours_back: { type: 'number', minimum: 0, maximum: 240 },
       min_elevation_deg: { type: 'number', minimum: 0, maximum: 80 },
       radius_km: {
         type: 'number',
