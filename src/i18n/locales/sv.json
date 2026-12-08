@@ -4477,6 +4477,7 @@
   "{hours} h": "{hours} h",
   "{hours}h {minutes}m ago": "för {hours} h {minutes} min sedan",
   "{h} h {m} min": "{h} h {m} min",
+  "{d} d {h} h": "{d} d {h} h",
   "{items} {scope}": "{items} {scope}",
   "{kind} {name}": "{kind} {name}",
   "{km} km deep": "{km} km djup",

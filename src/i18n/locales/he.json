@@ -4559,6 +4559,7 @@
   "{hours} h": "{hours} שע׳",
   "{hours}h {minutes}m ago": "לפני {hours} שע׳ {minutes} דק׳",
   "{h} h {m} min": "{h} שע׳ {m} דק׳",
+  "{d} d {h} h": "{d} ימים {h} שע׳",
   "{items} {scope}": "{items} {scope}",
   "{kind} {name}": "{kind} {name}",
   "{km} km deep": "בעומק {km} ק״מ",

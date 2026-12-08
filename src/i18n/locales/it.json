@@ -4559,6 +4559,7 @@
   "{hours} h": "{hours} h",
   "{hours}h {minutes}m ago": "{hours} h {minutes} min fa",
   "{h} h {m} min": "{h} h {m} min",
+  "{d} d {h} h": "{d} g {h} h",
   "{items} {scope}": "{items} {scope}",
   "{kind} {name}": "{kind} {name}",
   "{km} km deep": "{km} km di profondità",

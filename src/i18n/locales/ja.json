@@ -4395,6 +4395,7 @@
   "{hours} h": "{hours}時間",
   "{hours}h {minutes}m ago": "{hours}時間{minutes}分前",
   "{h} h {m} min": "{h}時間{m}分",
+  "{d} d {h} h": "{d}日{h}時間",
   "{items} {scope}": "{scope}の{items}",
   "{kind} {name}": "{kind}{name}",
   "{km} km deep": "深さ {km} km",

@@ -4395,6 +4395,7 @@
   "{hours} h": "{hours} 小时前",
   "{hours}h {minutes}m ago": "{hours} 小时 {minutes} 分钟前",
   "{h} h {m} min": "{h} 小时 {m} 分钟",
+  "{d} d {h} h": "{d} 天 {h} 小时",
   "{items} {scope}": "{items} {scope}",
   "{kind} {name}": "{kind}{name}",
   "{km} km deep": "震源深度 {km} km",

@@ -83,6 +83,25 @@ export function countdownText(now, fromMs, toMs) {
   return contextAgeText(now - toMs);
 }
 
+/**
+ * A pass's countdown that may be days away: from a day out, "in 1 d 4 h"
+ * (rounded to the hour, "in 2 d" on the day); nearer, as countdownText.
+ */
+export function passCountdownText(now, atMs, untilMs) {
+  if (atMs - now < 24 * 3_600_000) return countdownText(now, atMs, untilMs);
+  const hours = Math.round((atMs - now) / 3_600_000);
+  const days = Math.floor(hours / 24);
+  return t('in {time}', {
+    time:
+      hours % 24
+        ? t('{d} d {h} h', {
+            d: formatNumber(days),
+            h: formatNumber(hours % 24),
+          })
+        : t('{n} d', { n: formatNumber(days) }),
+  });
+}
+
 /** "HH:MM" in UTC. */
 export function utcClock(now = Date.now()) {
   const at = new Date(now);

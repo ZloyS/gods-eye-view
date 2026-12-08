@@ -4477,6 +4477,7 @@
   "{hours} h": "{hours} h",
   "{hours}h {minutes}m ago": "vor {hours} h {minutes} min",
   "{h} h {m} min": "{h} Std. {m} Min.",
+  "{d} d {h} h": "{d} T. {h} Std.",
   "{items} {scope}": "{items} {scope}",
   "{kind} {name}": "{kind} {name}",
   "{km} km deep": "{km} km tief",

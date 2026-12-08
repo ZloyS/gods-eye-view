@@ -4805,6 +4805,7 @@
   "{hours} h": "{hours} س",
   "{hours}h {minutes}m ago": "قبل {hours} س {minutes} د",
   "{h} h {m} min": "{h} س {m} د",
+  "{d} d {h} h": "{d} يوم {h} س",
   "{items} {scope}": "{items} {scope}",
   "{kind} {name}": "{kind} {name}",
   "{km} km deep": "على عمق {km} كم",

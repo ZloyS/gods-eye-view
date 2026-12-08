@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   countdownText,
+  passCountdownText,
   clockLine,
   dayLengthMinutes,
   durationText,
@@ -74,4 +75,18 @@ test('a pass counts down to its start, counts what is left while it lasts, then 
   assert.equal(countdownText(from - 5_000, from, to), 'in 0:05');
   assert.equal(countdownText(from + 10_000, from, to), 'Up now · 9:20 left');
   assert.equal(countdownText(to + 3 * 3_600_000, from, to), '3 h ago');
+});
+
+test('a pass days away counts in days and hours; nearer, as any pass does', () => {
+  const at = Date.UTC(2026, 11, 9, 16);
+  const until = at + 300_000;
+  assert.equal(passCountdownText(at - 28 * 3_600_000, at, until), 'in 1 d 4 h');
+  assert.equal(passCountdownText(at - 48 * 3_600_000, at, until), 'in 2 d');
+  // Rounded to the hour: 1 d 23 h 40 min reads as 2 d.
+  assert.equal(
+    passCountdownText(at - (47 * 60 + 40) * 60_000, at, until),
+    'in 2 d',
+  );
+  assert.equal(passCountdownText(at - 90 * 60_000, at, until), 'in 1 h 30 min');
+  assert.equal(passCountdownText(at + 60_000, at, until), 'Up now · 4:00 left');
 });

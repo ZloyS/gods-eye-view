@@ -4641,6 +4641,7 @@
   "{hours} h": "{hours} ч",
   "{hours}h {minutes}m ago": "{hours} ч {minutes} мин назад",
   "{h} h {m} min": "{h} ч {m} мин",
+  "{d} d {h} h": "{d} дн. {h} ч",
   "{items} {scope}": "{items} {scope}",
   "{kind} {name}": "{kind} {name}",
   "{km} km deep": "глубина {km} км",
