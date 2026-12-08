@@ -934,7 +934,7 @@ when the run starts. A drawn shape's card opens Setup on that shape. The list
 follows the selection and the drawings; Run refuses when the place it shows
 has gone rather than run somewhere else. Setup keeps what was entered
 (numbers are held to their limits, and an emptied one takes its default). A
-workflow that does not fit the place says so (Next satellite pass does not
+workflow that does not fit the place says so (Next pass of a satellite does not
 start from a moving item: an aircraft, a ship or a satellite), and one
 already running cannot start again. A started run shows in Context ▸ Runs in
 place of Setup: a tab that shows while the session has runs, listing each
@@ -945,7 +945,7 @@ same settings and place replaces the ended one it repeats, marks and all, so
 Run pressed twice leaves one run. A run's marks belong to the run: they stay
 out of Draw and its mark limit, Clear and Undo leave them, and they never
 move the camera on their own. Core's workflows are Live cameras here (public
-cameras in the area or around the point, `find_cctv_cameras`), Satellite
+cameras in the area or around the point, `find_cctv_cameras`), Imaging
 passes (`satellite_passes`: the low-orbit satellites of a category, imaging
 by default, or matching a name, that can image the place, listed under
 Coming up, its next pass, and Recent, its last. Each row says how, from the
@@ -970,7 +970,7 @@ far enough to show it. A recent swath pass in light of Sentinel-2A, 2B or 2C,
 Landsat 8 or 9, or NOAA-21 also has an Image button: it turns Recent Imagery
 on over the place, filtered to that satellite, with that day pinned
 (`showPassImagery` in `src/ui/imageryHere.js`), and shows it in Inspect over
-the card) and Next satellite pass (`next_satellite_pass`: the next pass
+the card) and Next pass of a satellite (`next_satellite_pass`: the next pass
 over the place of a satellite by name or NORAD number, the ISS by default; a
 name several satellites share, such as Sentinel-2, a constellation, or an
 emptied name with one of the Satellites layer's categories gives the first

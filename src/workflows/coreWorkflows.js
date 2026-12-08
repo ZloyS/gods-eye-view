@@ -207,9 +207,9 @@ const SATELLITE_CATEGORIES = [
 export const satellitePassWorkflow = defineWorkflow({
   workflowId: 'satellite_pass',
   tool: 'next_satellite_pass',
-  title: msg('Next satellite pass'),
+  title: msg('Next pass of a satellite'),
   summary: msg(
-    'When a satellite next rises over the place: rise, peak and set.',
+    'When one satellite, the ISS unless you name another, next rises over the place: rise, peak and set.',
   ),
   icon: 'satellite_alt',
   phrases: [
@@ -379,7 +379,7 @@ export const satellitePassWorkflow = defineWorkflow({
 });
 
 // A passes list searches a whole category in low orbit; Starlink's
-// thousands and "any" are left to Next satellite pass, and Telecom (GPS,
+// thousands and "any" are left to Next pass of a satellite, and Telecom (GPS,
 // Galileo, GLONASS, geostationary) has no satellite low enough.
 const PASS_LIST_CATEGORIES = SATELLITE_CATEGORIES.filter(
   (option) => !['any', 'starlink', 'telecom'].includes(option.value),
@@ -464,7 +464,7 @@ function scopeRadiusKm(scope) {
 const IMAGE_SUN_DEG = 5;
 
 /**
- * One pass row of a Satellite passes run, the path it draws and, beside the
+ * One pass row of an Imaging passes run, the path it draws and, beside the
  * path, the band of its field near the place (`centre`, reaching `reachKm`).
  */
 function passEvidence(row, section, centre, reachKm) {
@@ -528,12 +528,12 @@ function passEvidence(row, section, centre, reachKm) {
 export const satellitePassesWorkflow = defineWorkflow({
   workflowId: 'satellite_passes',
   tool: 'satellite_passes',
-  title: msg('Satellite passes'),
+  title: msg('Imaging passes'),
   summary: msg(
     'The satellites that can image the place, from each sensor’s swath and reach, coming up and recent, each with its path.',
   ),
   icon: 'radar',
-  phrases: ['satellite passes over', 'satellites passing', 'imaging passes'],
+  phrases: ['satellite passes over', 'satellites passing'],
   group: 'monitor',
   appliesTo: { scopes: ['entity', 'aoi', 'scene'], moving: false },
   controls: [
