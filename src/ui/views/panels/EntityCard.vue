@@ -42,6 +42,7 @@ import StreetLevelCardControls from './StreetLevelCardControls.vue';
 import PlaceDetails from './PlaceDetails.vue';
 import DrawnShapeWorkflows from './DrawnShapeWorkflows.vue';
 import DrawnShapeControls from './DrawnShapeControls.vue';
+import ImageryPasses from './ImageryPasses.vue';
 import { useDisplayStore } from '../../stores/display.js';
 import CardBack from './CardBack.vue';
 import { applyCardView, readCardView } from '../../cardView.js';
@@ -772,9 +773,12 @@ watch(
             <UiButton v-if="imageryHereLabel" class="entity-card__action entity-card__action--imagery" data-imagery-here @click="openImageryHere">
               <UiIcon name="satellite_alt" :size="null" />{{ imageryHereLabel }}
             </UiButton>
+            <!-- When Sentinel-2 and Landsat last flew over the site and next will. -->
+            <ImageryPasses v-if="imageryHereLabel" :card="card" />
           </div>
           <!-- A drawn shape's own controls: colour, name, Hide on map, Remove. -->
           <DrawnShapeControls v-if="card.place?.drawn && !contextNeedle" :mark-id="card.place.drawn.markId" />
+          <ImageryPasses v-if="card.place?.drawn && !contextNeedle && card.place.drawn.kind !== 'line'" :card="card" />
           <p class="entity-card__fly-note" role="status">{{ flyNote ? flyNote.text ?? t(flyNote) : clearDayText }}</p>
           <div v-if="isPlace && !contextNeedle" ref="placeAfterEl" class="place-details place-details--ordered place-details__after"></div>
           <DrawnShapeWorkflows v-if="card.place?.drawn && !contextNeedle" :mark-id="card.place.drawn.markId" />

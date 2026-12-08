@@ -4,6 +4,7 @@ import { nextTick } from 'vue';
 import { createPinia } from 'pinia';
 import { useEntityCardStore } from '../ui/stores/entityCard.js';
 import { useRunsStore } from '../ui/stores/runs.js';
+import { useImageryPassesStore } from '../ui/stores/imageryPasses.js';
 import { composeCatalog, defineTool } from '../tools/catalog.js';
 import {
   annotationOverlay,
@@ -583,4 +584,64 @@ test('Image on a past pass shows that satellite’s day over the run’s own pla
     'an item without a picture asks nothing',
   );
   assert.equal(shown.length, 1);
+});
+
+test('a drawn area’s card searches Sentinel-2 and Landsat ten days each way; a line’s card searches nothing', async (t) => {
+  const calls = [];
+  const marks = [
+    area(),
+    {
+      id: 'l1',
+      type: 'route',
+      manual: true,
+      path: [
+        [0, 0],
+        [1, 1],
+      ],
+    },
+  ];
+  const pinia = createPinia();
+  const workflows = installWorkflows({
+    pinia,
+    annotations: { list: () => marks, onChange: () => () => {} },
+    catalog: {
+      get: () => null,
+      call: async (name, args) => {
+        calls.push([name, args]);
+        return { data: { recent: { rows: [] }, upcoming: { rows: [] } } };
+      },
+    },
+    run: async () => ({}),
+  });
+  t.after(() => workflows.destroy());
+  const passes = useImageryPassesStore(pinia);
+  const card = (markId, kind) => ({
+    identity: { id: `drawn:${markId}`, lat: 11, lon: 22 },
+    place: { drawn: { markId, kind } },
+  });
+  passes.request(card('a1', 'area'));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(
+    calls.map(([name, args]) => [name, args.satellite, args.hours_back]),
+    [
+      ['satellite_passes', 'SENTINEL-2', 240],
+      ['satellite_passes', 'LANDSAT', 240],
+    ],
+  );
+  assert.ok(calls[0][1].area.length >= 3, 'the shape’s outline');
+  assert.deepEqual(passes.entry(card('a1', 'area')).summary, {
+    last: null,
+    next: [],
+  });
+  calls.length = 0;
+  passes.request(card('l1', 'line'));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(calls.length, 0);
+  assert.equal(passes.entry(card('l1', 'line')).status, 'none');
+  workflows.destroy();
+  assert.equal(
+    passes.show(card('a1', 'area'), { satellite: 'S2B', day: '2026-12-05' }),
+    false,
+    'nothing answers once the workflows go',
+  );
 });

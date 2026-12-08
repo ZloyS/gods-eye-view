@@ -85,6 +85,7 @@
     "modules": [
       "src/ui/omnibarWorkflows.js",
       "src/ui/stores/runs.js",
+      "src/ui/stores/imageryPasses.js",
       "src/ui/views/panels/RunDetail.vue",
       "src/ui/views/panels/RunsPanel.vue",
       "src/ui/views/panels/RunSetup.vue",
@@ -453,6 +454,7 @@
       "src/ui/views/panels/EntityCard.vue",
       "src/ui/views/panels/DrawnShapeControls.vue",
       "src/ui/views/panels/DrawnShapeWorkflows.vue",
+      "src/ui/views/panels/ImageryPasses.vue",
       "src/ui/views/panels/DrawnObjects.vue",
       "src/ui/views/panels/DrawSettings.vue",
       "src/ui/drawnObjects.js",
@@ -4931,6 +4933,7 @@
       "src/tools/catalog.js",
       "src/tools/schema.js",
       "src/ui/stores/runs.js",
+      "src/ui/stores/imageryPasses.js",
       "src/workflows/artifacts.js",
       "src/workflows/coreWorkflows.js",
       "src/workflows/frozenCopy.js",

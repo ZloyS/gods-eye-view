@@ -20,10 +20,17 @@ import {
   scopePoint,
 } from '../workflows/coreWorkflows.js';
 import { createRunArtifacts } from '../workflows/artifacts.js';
+import {
+  IMAGERY_PASS_SEARCHES,
+  imageryPassArgs,
+  imageryPassesFits,
+  summarizeImageryPasses,
+} from '../workflows/imageryPasses.js';
 import { createWorkflowRegistry } from '../workflows/registry.js';
 import { createRuns } from '../workflows/runs.js';
 import { sharedLocation } from '../ui/panelContext.js';
 import { useEntityCardStore } from '../ui/stores/entityCard.js';
+import { useImageryPassesStore } from '../ui/stores/imageryPasses.js';
 import { useRunsStore } from '../ui/stores/runs.js';
 
 /**
@@ -367,6 +374,35 @@ export function installWorkflows({
   const publish = () => store.publishScopes(scopes());
   const stopCard = watch(() => [cards.card, cards.locationWithheld], publish);
   const offBoard = annotations?.onChange?.(publish);
+  // A site's or drawn shape's card: when Sentinel-2 and Landsat last flew
+  // over its place and when they next will, by the Imaging passes tool.
+  const cardScope = (card) =>
+    runScopes({ card, marks: annotations?.list?.() ?? [] }).find(
+      (option) => option.key === 'selected' || option.selected,
+    )?.scope ?? null;
+  const passes = useImageryPassesStore(pinia);
+  const passesOwner = passes.connect({
+    async load(card, signal) {
+      const scope = cardScope(card);
+      if (!imageryPassesFits(scope)) return null;
+      const tools = await (typeof catalog === 'function' ? catalog() : catalog);
+      const results = await Promise.all(
+        IMAGERY_PASS_SEARCHES.map((satellite) =>
+          tools
+            .call('satellite_passes', imageryPassArgs(scope, satellite), {
+              signal,
+            })
+            .then((result) => result?.data ?? null),
+        ),
+      );
+      return summarizeImageryPasses(results, Date.now());
+    },
+    show(card, pick) {
+      const scope = cardScope(card);
+      const place = scope ? imageryPlace(scope) : null;
+      return place && showImagery ? showImagery(place, pick) : false;
+    },
+  });
   return {
     registry,
     runs,
@@ -375,6 +411,7 @@ export function installWorkflows({
     destroy() {
       stopCard();
       offBoard?.();
+      passes.detach(passesOwner);
       store.connect(null);
       for (const record of runs.list()) runs.clear(record.runId);
     },

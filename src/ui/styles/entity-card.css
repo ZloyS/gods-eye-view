@@ -724,6 +724,35 @@
   text-align: center;
 }
 
+/* When Sentinel-2 and Landsat last flew over the place and next will: under
+   Recent imagery here, or under a drawn shape's controls. The card's fact
+   size, so it reads at a glance. */
+#entity-card .imagery-passes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 2px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+#entity-card .imagery-passes p {
+  margin: 0;
+}
+
+#entity-card .imagery-passes__last {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+#entity-card .imagery-passes__image {
+  flex: none;
+}
+
 /* The full list of details folds under its heading; the heading opens it. */
 .entity-card__more > summary {
   list-style: none;
