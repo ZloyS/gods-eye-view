@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { drawnScopeOf, runScopes } from '../app/workflows.js';
-import { placeOf } from './place.js';
+import { placeOf, placePoints } from './place.js';
 import { placeScope } from './placeScope.js';
 
 test('the view is a place with its bounds and nothing else', () => {
@@ -205,4 +205,94 @@ test('a found place over ±180° gets the narrow box, west > east; a drawn shape
   });
   assert.deepEqual(wide.bbox, { west: -100, south: 0, east: 100, north: 1 });
   assert.equal(wide.crossesAntimeridian, false);
+});
+
+test('a place’s ground is its outline’s hull or its box’s corners; a pin or a bare item has none', () => {
+  const sorted = (points) =>
+    [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const shape = (geometry, positions) =>
+    placeOf({
+      kind: 'aoi',
+      geometry,
+      positions: positions.map(([lon, lat]) => ({ lat, lon })),
+    });
+  // A freehand area's inner points add nothing across a track.
+  assert.deepEqual(
+    sorted(
+      placePoints(
+        shape('polygon', [
+          [10, 50],
+          [10.5, 50.2],
+          [11, 50],
+          [11, 51],
+          [10.5, 50.5],
+          [10, 51],
+        ]),
+      ),
+    ),
+    [
+      [10, 50],
+      [10, 51],
+      [11, 50],
+      [11, 51],
+    ],
+  );
+  // A straight line folds to its two ends; a bent one keeps its bend.
+  assert.deepEqual(
+    sorted(
+      placePoints(
+        shape('line', [
+          [0, 0],
+          [1, 1],
+          [2, 2],
+        ]),
+      ),
+    ),
+    [
+      [0, 0],
+      [2, 2],
+    ],
+  );
+  assert.equal(
+    placePoints(
+      shape('line', [
+        [0, 0],
+        [1, 2],
+        [2, 0],
+      ]),
+    ).length,
+    3,
+  );
+  assert.deepEqual(placePoints(shape('point', [[5, 5]])), []);
+  // The view and a site: their box's corners, over ±180° too.
+  assert.deepEqual(
+    sorted(
+      placePoints(
+        placeOf({
+          kind: 'scene',
+          bounds: { west: 178, south: -18, east: -179, north: -16 },
+        }),
+      ),
+    ),
+    [
+      [-179, -18],
+      [-179, -16],
+      [178, -18],
+      [178, -16],
+    ],
+  );
+  const site = {
+    kind: 'entity',
+    layer: 'bases',
+    id: '7',
+    position: { lat: 1, lon: 2 },
+    bounds: { west: 1.9, south: 0.9, east: 2.1, north: 1.1 },
+  };
+  assert.equal(placePoints(placeOf(site)).length, 4);
+  assert.deepEqual(
+    placePoints(placeOf({ ...site, bounds: undefined })),
+    [],
+    'an item with no outline is its point',
+  );
+  assert.deepEqual(placePoints(null), []);
 });

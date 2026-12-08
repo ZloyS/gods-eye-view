@@ -8,6 +8,8 @@ import { formatNumber, msg, tn } from '../i18n/index.js';
 import { defineWorkflow } from './registry.js';
 import { greatCircleKm } from '../geoDistance.js';
 import { archiveSatelliteByNorad } from '../data/archiveSatellites.js';
+import { placeOf, placePoints } from './place.js';
+import { passBands } from './passBand.js';
 
 /** The point a run is about: the entity, the drawn point or shape's centre, the view's centre. */
 export function scopePoint(scope) {
@@ -394,6 +396,33 @@ const COVERAGE_TEXT = {
 };
 
 /**
+ * A radar row's text, by its coverage and the side of its track it would
+ * look to: the incidence there, and for a pointed radar the off-nadir angle.
+ */
+const RADAR_COVERAGE_TEXT = {
+  swath: {
+    right: msg('In its swath · {inc}° incidence · {km} km right of its track'),
+    left: msg('In its swath · {inc}° incidence · {km} km left of its track'),
+  },
+  reach: {
+    right: msg(
+      'In reach · {inc}° incidence, {deg}° off nadir · {km} km right of its track',
+    ),
+    left: msg(
+      'In reach · {inc}° incidence, {deg}° off nadir · {km} km left of its track',
+    ),
+  },
+  edge: {
+    right: msg(
+      'Edge of reach · {inc}° incidence, {deg}° off nadir · {km} km right of its track',
+    ),
+    left: msg(
+      'Edge of reach · {inc}° incidence, {deg}° off nadir · {km} km left of its track',
+    ),
+  },
+};
+
+/**
  * A section's rows with each constellation's passes together, in the order
  * its first pass comes; a satellite of no known constellation stands alone.
  */
@@ -434,13 +463,21 @@ function scopeRadiusKm(scope) {
  */
 const IMAGE_SUN_DEG = 5;
 
-/** One pass row of a Satellite passes run, and the path it draws. */
-function passEvidence(row, section) {
-  const covered = COVERAGE_TEXT[row.coverage];
+/**
+ * One pass row of a Satellite passes run, the path it draws and, beside the
+ * path, the band of its field near the place (`centre`, reaching `reachKm`).
+ */
+function passEvidence(row, section, centre, reachKm) {
+  const radarText = Number.isFinite(row.incidence_deg)
+    ? RADAR_COVERAGE_TEXT[row.coverage]?.[row.aim_side]
+    : null;
+  const covered = radarText ?? COVERAGE_TEXT[row.coverage];
   // A past daylight pass with the place in the swath of a satellite whose
   // images are open: Recent Imagery can show that day's image. A sensor that
   // also images at night (VIIRS) is in its swath in the dark too, but the
   // picture Recent Imagery shows is the day one.
+  const track = (row.track ?? []).map(([lon, lat]) => ({ lat, lon }));
+  const band = row.field ? passBands(track, row.field, centre, reachKm) : [];
   const archive =
     section === 'recent' &&
     row.coverage === 'swath' &&
@@ -464,6 +501,7 @@ function passEvidence(row, section) {
             km: Math.round(row.edge_km ?? row.closest_km),
             deg: Math.round(row.off_nadir_deg),
             sun: Math.round(row.sun_elevation_deg),
+            ...(radarText && { inc: Math.round(row.incidence_deg) }),
           },
         }
       : {
@@ -479,7 +517,8 @@ function passEvidence(row, section) {
     open: Number.isFinite(row.norad)
       ? { layerId: 'satellites', id: String(row.norad) }
       : null,
-    track: (row.track ?? []).map(([lon, lat]) => ({ lat, lon })),
+    track,
+    ...(band.length && { band }),
     ...(archive && {
       imagery: { satellite: archive, day: String(row.closest).slice(0, 10) },
     }),
@@ -553,6 +592,8 @@ export const satellitePassesWorkflow = defineWorkflow({
   toArgs(params, scope) {
     const { lat, lon } = pointOrFail(scope);
     const satellite = String(params.satellite ?? '').trim();
+    // A shape or a box is judged by its outline, not a circle round its centre.
+    const area = placePoints(placeOf(scope));
     const category = PASS_LIST_CATEGORIES.some(
       (option) => option.value === params.category,
     )
@@ -566,6 +607,7 @@ export const satellitePassesWorkflow = defineWorkflow({
       hours_back: finite(params.hoursBack, 24),
       min_elevation_deg: finite(params.minElevationDeg, 10),
       radius_km: scopeRadiusKm(scope),
+      ...(area.length >= 2 && { area }),
       show: params.show === 'all' ? 'all' : 'imaging',
     };
   },
@@ -643,10 +685,10 @@ export const satellitePassesWorkflow = defineWorkflow({
             },
       evidence: [
         ...byConstellation(upcoming.rows).map((row) =>
-          passEvidence(row, 'upcoming'),
+          passEvidence(row, 'upcoming', observer, data.radius_km ?? 0),
         ),
         ...byConstellation(recent.rows).map((row) =>
-          passEvidence(row, 'recent'),
+          passEvidence(row, 'recent', observer, data.radius_km ?? 0),
         ),
       ],
       fallbacks,
