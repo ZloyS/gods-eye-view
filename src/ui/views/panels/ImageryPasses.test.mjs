@@ -19,6 +19,8 @@ const settle = async () => {
   await nextTick();
 };
 const $ = (selector) => document.querySelector(selector);
+/** A pass's words kept together, as the card writes them. */
+const nb = (text) => text.replace(/ /g, '\u00a0');
 
 function mounted(t, owner) {
   document.body.replaceChildren();
@@ -60,7 +62,6 @@ test('the card says when Sentinel-2 or Landsat last flew over and when they next
   await settle();
   assert.equal($('.imagery-passes__last-text').textContent, 'SENTINEL-2B flew over 3 d ago');
   // A narrow card wraps between passes, never inside one ("5 d 2 / h").
-  const nb = (text) => text.replace(/ /g, ' ');
   assert.equal(
     $('.imagery-passes__next').textContent,
     `Next: ${nb('SENTINEL-2C in 1 d 4 h')} · ${nb('LANDSAT 9 in 5 d 2 h')}`,
@@ -88,4 +89,43 @@ test('a failed search says passes are unavailable; a place that does not fit sho
   mounted(t, { load: async () => null });
   await settle();
   assert.equal($('.imagery-passes'), null);
+});
+
+test('within the hour the countdown moves each second, and a pass that is over leaves Next at once', async (t) => {
+  const start = Date.parse('2026-12-08T12:00:00Z');
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'], now: start });
+  let loads = 0;
+  mounted(t, {
+    load: () => {
+      loads += 1;
+      // The search once the pass is over stays under way; the first answer shows meanwhile.
+      return loads === 1
+        ? Promise.resolve({
+            last: null,
+            next: [
+              { name: 'SENTINEL-2B', family: 's2', atMs: start + 1_000, untilMs: start + 3_000 },
+              { name: 'LANDSAT 9', family: 'landsat', atMs: start + 30 * 60_000, untilMs: start + 35 * 60_000 },
+            ],
+          })
+        : new Promise(() => {});
+    },
+  });
+  const flush = async () => {
+    for (let i = 0; i < 4; i += 1) await Promise.resolve();
+    await nextTick();
+  };
+  const second = async () => {
+    t.mock.timers.tick(1_000);
+    await flush();
+  };
+  const next = () => $('.imagery-passes__next').textContent;
+  await flush();
+  assert.equal(next(), `Next: ${nb('SENTINEL-2B in 0:01')} · ${nb('LANDSAT 9 in 30:00')}`);
+  await second();
+  assert.equal(next(), `Next: ${nb('SENTINEL-2B Up now · 0:02 left')} · ${nb('LANDSAT 9 in 29:59')}`);
+  await second();
+  await second();
+  await second();
+  assert.equal(next(), `Next: ${nb('LANDSAT 9 in 29:56')}`, 'never "1 s ago" under Next');
+  assert.equal(loads, 2, 'asked again once the pass was over');
 });

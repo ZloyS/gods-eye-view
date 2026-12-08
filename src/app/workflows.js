@@ -375,11 +375,16 @@ export function installWorkflows({
   const stopCard = watch(() => [cards.card, cards.locationWithheld], publish);
   const offBoard = annotations?.onChange?.(publish);
   // A site's or drawn shape's card: when Sentinel-2 and Landsat last flew
-  // over its place and when they next will, by the Imaging passes tool.
+  // over its place and when they next will, by the Imaging passes tool. A
+  // shape hidden on the map is still the card's place.
   const cardScope = (card) =>
-    runScopes({ card, marks: annotations?.list?.() ?? [] }).find(
-      (option) => option.key === 'selected' || option.selected,
-    )?.scope ?? null;
+    runScopes({
+      card,
+      marks: (annotations?.list?.() ?? []).map((mark) =>
+        mark.hidden ? { ...mark, hidden: false } : mark,
+      ),
+    }).find((option) => option.key === 'selected' || option.selected)?.scope ??
+    null;
   const passes = useImageryPassesStore(pinia);
   const passesOwner = passes.connect({
     async load(card, signal) {
@@ -399,7 +404,12 @@ export function installWorkflows({
     },
     show(card, pick) {
       const scope = cardScope(card);
-      const place = scope ? imageryPlace(scope) : null;
+      // A site's whole outline, as Recent imagery here shows it.
+      const place = scope?.bounds
+        ? { bounds: scope.bounds }
+        : scope
+          ? imageryPlace(scope)
+          : null;
       return place && showImagery ? showImagery(place, pick) : false;
     },
   });

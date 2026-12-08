@@ -645,3 +645,62 @@ test('a drawn area’s card searches Sentinel-2 and Landsat ten days each way; a
     'nothing answers once the workflows go',
   );
 });
+
+/** installWorkflows with a catalog that finds no pass and an Image that records where it looks. */
+function passesWorkflows(t, marks = []) {
+  const searched = [];
+  const shown = [];
+  const pinia = createPinia();
+  const workflows = installWorkflows({
+    pinia,
+    annotations: { list: () => marks, onChange: () => () => {} },
+    catalog: {
+      get: () => null,
+      call: async (name, args) => {
+        searched.push(args.satellite);
+        return { data: { recent: { rows: [] }, upcoming: { rows: [] } } };
+      },
+    },
+    run: async () => ({}),
+    showImagery: async (place, pick) => {
+      shown.push([place, pick]);
+      return true;
+    },
+  });
+  t.after(() => workflows.destroy());
+  return { passes: useImageryPassesStore(pinia), searched, shown };
+}
+
+test('Image on a site’s card shows the site’s outline, not a box at its centre', async (t) => {
+  const { passes, shown } = passesWorkflows(t);
+  const fire = {
+    title: 'Fire',
+    outline: { west: -121, south: 39, east: -120.5, north: 39.4, at: null },
+    identity: { layerId: 'fire-perimeters', id: 'f1', lat: 39.2, lon: -120.75 },
+  };
+  const pick = { satellite: 'L9', day: '2026-12-06' };
+  assert.equal(await passes.show(fire, pick), true);
+  assert.deepEqual(shown, [
+    [{ bounds: { west: -121, south: 39, east: -120.5, north: 39.4 } }, pick],
+  ]);
+});
+
+test('a drawn area hidden on the map keeps its passes, and Image still shows its box', async (t) => {
+  const { passes, searched, shown } = passesWorkflows(t, [
+    area({ hidden: true }),
+  ]);
+  const card = {
+    identity: { id: 'drawn:a1', lat: 11, lon: 22 },
+    place: { drawn: { markId: 'a1', kind: 'area' } },
+  };
+  passes.request(card);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(searched, ['SENTINEL-2', 'LANDSAT']);
+  assert.equal(passes.entry(card).status, 'ready');
+  assert.equal(
+    await passes.show(card, { satellite: 'S2B', day: '2026-12-05' }),
+    true,
+  );
+  const { west, south, east, north } = shown[0][0].bounds;
+  assert.deepEqual([west, south, east, north], [20, 10, 24, 12]);
+});

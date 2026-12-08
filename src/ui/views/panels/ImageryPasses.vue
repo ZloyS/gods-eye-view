@@ -11,22 +11,42 @@ import UiIcon from '../../kit/UiIcon.vue';
 
 const props = defineProps({ card: { type: Object, required: true } });
 const store = useImageryPassesStore();
+/** Within the hour a countdown reads in seconds ("in 12:34"). */
+const SECONDS_WITHIN_MS = 3_600_000;
 const now = ref(Date.now());
 let timer = null;
 
-const ask = () => store.request(props.card, now.value);
+function ask() {
+  now.value = Date.now();
+  store.request(props.card, now.value);
+}
 watch(() => imageryPassesKey(props.card), ask, { immediate: true });
-onMounted(() => {
-  // A minute's tick for the countdowns; a pass gone by asks again.
-  timer = setInterval(() => {
-    now.value = Date.now();
-    ask();
-  }, 60_000);
-});
-onBeforeUnmount(() => clearInterval(timer));
 
 const entry = computed(() => store.entry(props.card));
 const summary = computed(() => entry.value?.summary ?? null);
+
+// The countdowns tick each second within the hour of the next pass and each
+// minute before it; a pass gone by asks again.
+function schedule() {
+  clearTimeout(timer);
+  const soonest = summary.value?.next?.[0];
+  const near = soonest && soonest.atMs - Date.now() < SECONDS_WITHIN_MS;
+  timer = setTimeout(
+    () => {
+      ask();
+      schedule();
+    },
+    near ? 1_000 : 60_000,
+  );
+}
+watch(() => summary.value?.next?.[0]?.atMs, schedule);
+onMounted(schedule);
+onBeforeUnmount(() => clearTimeout(timer));
+
+/** The passes still to come or under way: one just over is not "next". */
+const upcoming = computed(() =>
+  (summary.value?.next ?? []).filter((pass) => pass.untilMs >= now.value),
+);
 const lastText = computed(() => {
   const last = summary.value?.last;
   return last
@@ -37,7 +57,7 @@ const lastText = computed(() => {
     : '';
 });
 const nextText = computed(() => {
-  const next = summary.value?.next ?? [];
+  const next = upcoming.value;
   return next.length
     ? t('Next: {passes}', {
         passes: next
@@ -46,7 +66,7 @@ const nextText = computed(() => {
             t('{name} {when}', {
               name: pass.name,
               when: passCountdownText(now.value, pass.atMs, pass.untilMs),
-            }).replace(/ /g, ' '),
+            }).replace(/ /g, '\u00a0'),
           )
           .join(' · '),
       })
