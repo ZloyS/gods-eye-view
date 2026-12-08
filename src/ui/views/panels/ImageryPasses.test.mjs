@@ -59,9 +59,11 @@ test('the card says when Sentinel-2 or Landsat last flew over and when they next
   answer();
   await settle();
   assert.equal($('.imagery-passes__last-text').textContent, 'SENTINEL-2B flew over 3 d ago');
+  // A narrow card wraps between passes, never inside one ("5 d 2 / h").
+  const nb = (text) => text.replace(/ /g, ' ');
   assert.equal(
     $('.imagery-passes__next').textContent,
-    'Next: SENTINEL-2C in 1 d 4 h · LANDSAT 9 in 5 d 2 h',
+    `Next: ${nb('SENTINEL-2C in 1 d 4 h')} · ${nb('LANDSAT 9 in 5 d 2 h')}`,
   );
   $('[data-imagery-pass-image]').click();
   assert.deepEqual(shown, [['a', { satellite: 'S2B', day: '2026-12-05' }]]);

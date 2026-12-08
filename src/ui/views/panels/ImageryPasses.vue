@@ -41,11 +41,12 @@ const nextText = computed(() => {
   return next.length
     ? t('Next: {passes}', {
         passes: next
+          // A narrow card wraps between passes, never inside one.
           .map((pass) =>
             t('{name} {when}', {
               name: pass.name,
               when: passCountdownText(now.value, pass.atMs, pass.untilMs),
-            }),
+            }).replace(/ /g, ' '),
           )
           .join(' · '),
       })
