@@ -455,6 +455,7 @@
       "src/ui/views/panels/DrawnShapeControls.vue",
       "src/ui/views/panels/DrawnShapeWorkflows.vue",
       "src/ui/views/panels/DrawnObjects.vue",
+      "src/ui/views/panels/DrawSettings.vue",
       "src/ui/drawnObjects.js",
       "src/ui/views/panels/OwnerFlag.vue",
       "src/ui/views/panels/EntityMark.vue",

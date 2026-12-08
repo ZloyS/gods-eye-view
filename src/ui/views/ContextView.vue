@@ -679,12 +679,17 @@ function setDocked(next) {
 }
 const railCovered = ref(isContextRailModeCovered());
 const pageVisible = ref(globalThis.document?.visibilityState !== 'hidden');
+function revealPanel() {
+  if (chromePanels.value['global-context-panel']?.collapsed) chrome.act('toggle', 'global-context-panel');
+  chrome.act('reveal', 'global-context-panel');
+}
 function showView(event) {
   if (event?.detail?.list === 'news') {
     showContextList('news');
-    if (chromePanels.value['global-context-panel']?.collapsed) chrome.act('toggle', 'global-context-panel');
-    chrome.act('reveal', 'global-context-panel');
+    revealPanel();
   } else if (event?.detail?.inspect === true) {
+    // A tool whose settings live here (Draw) opens the panel too.
+    if (event.detail.reveal === true) revealPanel();
     if (event.detail.overview === true) {
       const doc = globalThis.document;
       const focused = doc?.activeElement;
