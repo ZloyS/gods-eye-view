@@ -419,6 +419,25 @@ export const useRunsStore = defineStore('gev-runs', () => {
   }
 
   /**
+   * Keep a finished run made elsewhere (a chat answer; workflows/runs.js
+   * `keep`) and show it in Context, or show the one `runId` names when it
+   * is still in the list.
+   * @returns {{run?: object, error?: Error}}
+   */
+  function keep(request, { runId = null } = {}) {
+    if (!host) return { error: new Error('Workflows are not available') };
+    const existing = runId ? host.runs.get(runId) : null;
+    try {
+      const run = existing ?? host.runs.keep(request);
+      closeSetup();
+      reveal(run.runId);
+      return { run };
+    } catch (error) {
+      return { error };
+    }
+  }
+
+  /**
    * Setup's Run: as `start`, and from an Edit's Setup it updates that run
    * in place. Other ways to start a run never replace the edited one.
    */
@@ -640,6 +659,7 @@ export const useRunsStore = defineStore('gev-runs', () => {
     publishScopes,
     reveal,
     start,
+    keep,
     runFromSetup,
     show: () => {
       shown.value = true;

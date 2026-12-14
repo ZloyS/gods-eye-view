@@ -1267,3 +1267,50 @@ test('the layer turned off while Run again restarts a buffered live run takes it
   assert.equal(drawn.length, 0, 'the outline left with the imagery');
   assert.equal(runs.get(run.runId).artifactsShown, false);
 });
+
+test('keep records a finished run that called no tool, such as a chat answer', () => {
+  const runs = createRuns({
+    registry: createWorkflowRegistry(),
+    catalog: {},
+    now: () => 1000,
+    newId: () => 'kept-1',
+  });
+  const seen = [];
+  runs.subscribe((list) => seen.push(list.length));
+  const scope = {
+    kind: 'aoi',
+    geometry: 'polygon',
+    positions: [
+      { lat: 25, lon: 54.9 },
+      { lat: 25, lon: 55.8 },
+      { lat: 25.6, lon: 55.8 },
+    ],
+    name: 'Gulf approaches',
+    areaId: 'drawn:area-1',
+  };
+  const run = runs.keep({
+    workflowId: 'chat_answer',
+    title: 'Which are landing?',
+    scope,
+    summary: 'Two are landing.',
+    steps: [{ label: { text: 'Read 2 attached items' }, status: 'succeeded' }],
+    evidence: [{ label: { text: 'AXB439' } }],
+    origin: 'chat',
+  });
+  assert.equal(run.runId, 'kept-1');
+  assert.equal(run.status, 'succeeded');
+  assert.equal(run.title, 'Which are landing?');
+  assert.equal(run.placeName, 'Gulf approaches');
+  assert.equal(run.summary, 'Two are landing.');
+  assert.equal(run.createdAt, 1000);
+  assert.equal(run.endedAt, 1000);
+  assert.deepEqual(run.resolvedInput.scope, scope);
+  assert.equal(run.steps[0].label.text, 'Read 2 attached items');
+  assert.ok(Object.isFrozen(run.evidence[0]));
+  assert.deepEqual(runs.list(), [run]);
+  assert.deepEqual(seen, [1]);
+  assert.throws(
+    () => runs.keep({ title: 'x', scope, origin: 'nowhere' }),
+    (error) => error instanceof RunError && error.code === 'invalid_request',
+  );
+});

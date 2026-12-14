@@ -5,7 +5,8 @@
 // notes that change the answer (`tone: 'warning'`), and "Area modified, Run
 // again" when its drawn area changed since. Its actions share the width
 // under the name, each an icon over its word: Run again, Edit, Hide (on
-// map) and Remove; Cancel takes Run again's place while it runs. A live workflow's run (registry.js `live`)
+// map) and Remove; Cancel takes Run again's place while it runs, and a run kept
+// with no workflow behind it (a chat answer) has no Run again or Edit. A live workflow's run (registry.js `live`)
 // shows its own panel under them; Hide lets go of the map and Show takes it
 // again. A tool run shows a passes list's next pass, then the evidence it
 // found, each item with Fly to, Open, Path (its
@@ -200,8 +201,8 @@ const nextPass = computed(() =>
       <p v-if="headLine" class="run-detail__place" data-run-place>{{ headLine }}</p>
       <div class="run-detail__actions">
         <UiButton v-if="active" class="run-detail__action" data-run-action="cancel" @click="store.cancel(run.runId)"><UiIcon name="close" :size="18" /><span class="run-detail__caption">{{ t('Cancel') }}</span></UiButton>
-        <UiButton v-else class="run-detail__action" data-run-action="again" :disabled="busy" @click="store.runAgain(run.runId)"><UiIcon name="refresh" :size="18" /><span class="run-detail__caption">{{ t('Run again') }}</span></UiButton>
-        <UiButton class="run-detail__action" data-run-action="edit" @click="store.editRun(run.runId, placeText)"><UiIcon name="tune" :size="18" /><span class="run-detail__caption">{{ t('Edit') }}</span></UiButton>
+        <UiButton v-else-if="def" class="run-detail__action" data-run-action="again" :disabled="busy" @click="store.runAgain(run.runId)"><UiIcon name="refresh" :size="18" /><span class="run-detail__caption">{{ t('Run again') }}</span></UiButton>
+        <UiButton v-if="def" class="run-detail__action" data-run-action="edit" @click="store.editRun(run.runId, placeText)"><UiIcon name="tune" :size="18" /><span class="run-detail__caption">{{ t('Edit') }}</span></UiButton>
         <UiButton
           v-if="mapToggle"
           class="run-detail__action"
@@ -214,7 +215,7 @@ const nextPass = computed(() =>
         <UiButton class="run-detail__action" data-run-action="clear" @click="store.clear(run.runId)"><UiIcon name="delete" :size="18" /><span class="run-detail__caption">{{ t('Remove') }}</span></UiButton>
       </div>
     </div>
-    <UiButton v-if="modified" class="run-detail__modified" data-run-action="again-area" :disabled="busy || active" @click="store.runAgain(run.runId)"><UiIcon name="warning" :size="14" />{{ t('Area modified, Run again') }}</UiButton>
+    <UiButton v-if="modified && def" class="run-detail__modified" data-run-action="again-area" :disabled="busy || active" @click="store.runAgain(run.runId)"><UiIcon name="warning" :size="14" />{{ t('Area modified, Run again') }}</UiButton>
     <p class="run-detail__status" :class="{ 'run-detail__status--spoken': !status }" role="status" aria-live="polite" :data-status="run.status">
       {{ spokenStatus }}
     </p>

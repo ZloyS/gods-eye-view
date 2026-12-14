@@ -163,3 +163,17 @@ test('the actions take a line of their own under the name, sharing its width', (
   assert.match(rule('.run-detail__rename'), /flex: 1 1 10rem;/);
   assert.doesNotMatch(rule('.run-detail__caption'), /nowrap/);
 });
+
+test('a kept run with no workflow behind it (a chat answer) offers no Run again or Edit', async (t) => {
+  const { store, runs } = await mount(t);
+  const kept = runs.keep({
+    workflowId: 'chat_answer',
+    title: 'Which are landing?',
+    scope: AREA,
+    summary: 'Two are landing.',
+    origin: 'chat',
+  });
+  store.select(kept.runId);
+  await nextTick();
+  assert.deepEqual(order(), ['rename', 'clear']);
+});

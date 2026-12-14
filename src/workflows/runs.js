@@ -616,6 +616,80 @@ export function createRuns({
       return records.get(runId);
     },
     /**
+     * Keep a finished run that called no tool, made elsewhere (a chat
+     * answer saved as a run): a record as `start` makes one, already
+     * succeeded, with the given summary, steps and evidence. `workflowId`
+     * need not be registered; `title` names it.
+     * @param {{workflowId?: string, title: string, scope: object,
+     *   summary?: string, steps?: object[], evidence?: object[],
+     *   origin?: string}} record
+     * @returns {Readonly<object>} The run's record.
+     * @throws {RunError} `invalid_request` for an unknown origin, or a scope,
+     *   steps or evidence that are not plain data.
+     */
+    keep({
+      workflowId = 'kept',
+      title,
+      scope,
+      summary = '',
+      steps = [],
+      evidence = [],
+      origin = 'ui',
+    }) {
+      if (!RUN_ORIGINS.includes(origin))
+        throw new RunError('invalid_request', `Unknown run origin ${origin}`);
+      const at = now();
+      let kept;
+      try {
+        kept = frozenCopy({
+          resolvedInput: { params: {}, scope: scope ?? null, at },
+          steps: listOf(steps),
+          evidence: listOf(evidence),
+        });
+      } catch {
+        throw new RunError(
+          'invalid_request',
+          'scope, steps and evidence must be plain data',
+        );
+      }
+      const runId = newId();
+      records.set(
+        runId,
+        Object.freeze({
+          runId,
+          workflowId: String(workflowId),
+          title: String(title ?? ''),
+          name: null,
+          placeName: typeof scope?.name === 'string' ? scope.name : null,
+          origin,
+          requestId: null,
+          resolvedInput: kept.resolvedInput,
+          status: 'succeeded',
+          createdAt: at,
+          startedAt: at,
+          endedAt: at,
+          summary: String(summary ?? ''),
+          toolSummary: null,
+          data: null,
+          steps: kept.steps,
+          fallbacks: Object.freeze([]),
+          evidence: kept.evidence,
+          mapArtifacts: Object.freeze([]),
+          layout: null,
+          artifactsShown: false,
+          pathShown: null,
+          error: null,
+          live: false,
+          liveOn: false,
+          viewState: null,
+          runScope: null,
+        }),
+      );
+      prune();
+      publish();
+      return records.get(runId);
+    },
+    /**
      * Start an ended live run again on its frozen input: its place is
      * searched anew and it takes the map over. Null for a run that is not
      * live or still going.
