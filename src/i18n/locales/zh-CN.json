@@ -5122,5 +5122,23 @@
   "CLICK THE GLOBE": "点击地球",
   "MOVE": "移动",
   "Travel mode": "出行方式",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "从 A 到 B 的街道路线，含逐个转弯指引（OSM 路线规划）"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "从 A 到 B 的街道路线，含逐个转弯指引（OSM 路线规划）",
+  "{n} items": {
+    "other": "{n} 项"
+  },
+  "Tool": "工具",
+  "Asking about {n} attached items": {
+    "other": "正在询问 {n} 个附加项"
+  },
+  "Show the {n} on map": {
+    "other": "在地图上显示这 {n} 项"
+  },
+  "Steps · {n}": "步骤 · {n}",
+  "Sources:": "来源：",
+  "Save as a run": "保存为运行",
+  "Read {n} attached items": {
+    "other": "已读取 {n} 个附加项"
+  },
+  "Could not show them on the map.": "无法在地图上显示它们。",
+  "None of them is on the map now.": "它们现在都不在地图上。"
 }

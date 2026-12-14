@@ -5122,5 +5122,23 @@
   "CLICK THE GLOBE": "地球儀をクリック",
   "MOVE": "移動",
   "Travel mode": "移動手段",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "A から B までの道順と曲がり角ごとの案内（OSM ルート検索）"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "A から B までの道順と曲がり角ごとの案内（OSM ルート検索）",
+  "{n} items": {
+    "other": "{n} 件"
+  },
+  "Tool": "ツール",
+  "Asking about {n} attached items": {
+    "other": "添付した {n} 件について質問中"
+  },
+  "Show the {n} on map": {
+    "other": "{n} 件を地図に表示"
+  },
+  "Steps · {n}": "手順 · {n}",
+  "Sources:": "出典:",
+  "Save as a run": "実行として保存",
+  "Read {n} attached items": {
+    "other": "添付した {n} 件を読み取り"
+  },
+  "Could not show them on the map.": "地図に表示できませんでした。",
+  "None of them is on the map now.": "どれも現在地図上にありません。"
 }

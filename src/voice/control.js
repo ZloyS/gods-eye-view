@@ -140,6 +140,8 @@ function initialState(panel) {
       authNote: '',
       suggestions: [],
       attachments: [],
+      // What questions are asked about (chat-attach): {key, name, icon} each.
+      contextChips: [],
       attachMenuOpen: false,
       layers: [],
       locked: false,
@@ -304,7 +306,8 @@ export function createVoiceControl({
      * `chat-back`, `chat-input`, `chat-keydown`, `chat-submit`, `chat-ask`, `chat-stop`,
      * `chat-prompt`, `chat-suggestion`, `chat-quick-change`,
      * `chat-attach-toggle`, `chat-layer`, `chat-file-button`, `chat-files`,
-     * `chat-attachment-remove`, `chat-item`; and `locale` after a locale change, for an
+     * `chat-attachment-remove`, `chat-item`, `chat-attach`, `chat-context-remove`,
+     * `chat-answer-show`, `chat-answer-saved`; and `locale` after a locale change, for an
      * owner's own words.
      * @returns {() => void} Removes the listener.
      */

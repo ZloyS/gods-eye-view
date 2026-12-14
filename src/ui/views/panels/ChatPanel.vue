@@ -1,10 +1,12 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
-import { t } from '../../../i18n/index.js';
+import { formatNumber, t, tn } from '../../../i18n/index.js';
 import { vOwnedValue } from '../../rail/ownedValue.js';
+import { useRunsStore } from '../../stores/runs.js';
 import { useVoiceStore } from '../../stores/voice.js';
 import { ASSISTANT_NAME } from '../../../voice/control.js';
+import { answerRun, utcTime } from '../../../voice/chatContext.js';
 import ChatResultCard from './ChatResultCard.vue';
 import PanelLayoutButtons from './PanelLayoutButtons.vue';
 import UiButton from '../../kit/UiButton.vue';
@@ -52,6 +54,19 @@ function attachLayer() {
 
 const quickPrompts = () => [t('Fly to Tokyo'), t('Show live flights')];
 
+// An answer about attached things: Save as a run keeps it in Runs and
+// shows it there; pressed again, it shows the run it kept.
+const runs = useRunsStore();
+function saveRun(message) {
+  const { run, error } = runs.keep(answerRun(message.answer), {
+    runId: message.answer.runId,
+  });
+  if (run) emit('chat-answer-saved', message.id, run.runId);
+  else if (error) console.warn('[chat] the answer was not kept as a run', error);
+}
+const showLabel = (count) =>
+  tn(count, 'Show {n} on map', 'Show the {n} on map', { n: formatNumber(count) });
+
 // Render **bold** inline emphasis safely without v-html; plain text and
 // unmatched markers pass through verbatim.
 function inlineRuns(value) {
@@ -89,15 +104,21 @@ function inlineRuns(value) {
         <p>{{ t('Find a place, explore live data, or change your view.') }}</p>
         <UiButton v-for="prompt in quickPrompts()" :key="prompt" :hidden="!props.view.chat.quickChecked" @click="emit('chat-prompt', prompt)">{{ prompt }}</UiButton>
       </div>
-      <div v-for="message in messages" :key="message.id" class="gev-chat-message" :data-role="message.role">
+      <div v-for="message in messages" :key="message.id" class="gev-chat-message" :data-role="message.role" :data-answer="message.answer ? '' : undefined">
         <small>{{ message.role === 'user' ? t('YOU') : ASSISTANT_NAME }}</small><span v-if="message.text || !message.results?.length"><template v-if="message.role === 'assistant'"><template v-for="(run, index) in inlineRuns(message.text)" :key="index"><strong v-if="run.bold">{{ run.text }}</strong><template v-else>{{ run.text }}</template></template></template><template v-else>{{ message.text }}</template></span>
         <div v-if="message.results?.length" class="gev-chat-results"><ChatResultCard v-for="(result, index) in message.results" :key="result.callId ?? index" :result="result" /></div>
+        <div v-if="message.answer" class="gev-chat-answer">
+          <details class="gev-chat-steps" data-chat-steps><summary><UiIcon class="gev-chat-steps-open" name="chevron_right" :size="null" /><span class="gev-chat-steps-title">{{ t('Steps · {n}', { n: formatNumber(message.answer.steps.length) }) }}</span><span class="gev-chat-steps-time" dir="ltr">{{ utcTime(message.answer.at) }}</span></summary><ol><li v-for="(step, index) in message.answer.steps" :key="index" :data-status="step.status">{{ step.label }}</li></ol></details>
+          <p v-if="message.answer.sources.length" class="gev-chat-sources" data-chat-sources>{{ t('Sources:') }} <template v-for="(source, index) in message.answer.sources" :key="index"><template v-if="index"> · </template><a v-if="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.name }}</a><template v-else>{{ source.name }}</template><template v-if="source.detail">{{ ' ' + source.detail }}</template><template v-if="source.time">, <span dir="ltr">{{ utcTime(source.time) }}</span></template></template></p>
+          <div class="gev-chat-answer-actions"><UiButton v-if="message.answer.named.length" class="gev-chat-answer-action" data-chat-answer-action="show" @click="emit('chat-answer-show', message.id)"><UiIcon name="my_location" :size="null" />{{ showLabel(message.answer.named.length) }}</UiButton><UiButton class="gev-chat-answer-action" data-chat-answer-action="save" @click="saveRun(message)"><UiIcon name="play_arrow" :size="null" />{{ t('Save as a run') }}</UiButton></div>
+        </div>
       </div>
     </div>
     <p id="gev-chat-status" role="status">{{ props.view.chat.status }}</p>
     <!-- Stays under the status for the whole conversation. -->
     <p v-if="props.view.chat.authNote" id="gev-chat-auth-note">{{ props.view.chat.authNote }}</p>
-    <div id="gev-chat-attachments" :aria-label="t('Attachments')" :hidden="!props.view.chat.attachments.length && !props.view.chat.draftReferenceName">
+    <div id="gev-chat-attachments" :aria-label="t('Attachments')" :hidden="!props.view.chat.attachments.length && !props.view.chat.draftReferenceName && !props.view.chat.contextChips?.length">
+      <UiButton v-for="chip in props.view.chat.contextChips" :key="chip.key" class="chat-context-chip" data-chat-context :disabled="props.view.chat.busy" :title="`${t('Remove attachment')}: ${chip.name}`" :aria-label="`${t('Remove attachment')}: ${chip.name}`" @click="emit('chat-context-remove', chip.key)"><UiIcon :name="chip.icon" :size="null" /><span class="chat-context-chip-name">{{ chip.name }}</span></UiButton>
       <span v-if="props.view.chat.draftReferenceName" class="chat-map-reference">{{ props.view.chat.draftReferenceName }}</span>
       <UiButton v-for="item in props.view.chat.attachments" :key="item.key" :disabled="props.view.chat.locked" :aria-label="`${t('Remove attachment')}: ${item.name}`" @click="emit('chat-attachment-remove', item.key)">{{ item.name }} ×</UiButton>
     </div>
@@ -118,7 +139,7 @@ function inlineRuns(value) {
       <header><span class="gev-chat-mini-title"><span class="gev-chat-drag-grip" aria-hidden="true"><svg viewBox="0 0 10 14" width="10" height="14" fill="currentColor"><circle cx="3" cy="3" r="1.1"></circle><circle cx="7" cy="3" r="1.1"></circle><circle cx="3" cy="7" r="1.1"></circle><circle cx="7" cy="7" r="1.1"></circle><circle cx="3" cy="11" r="1.1"></circle><circle cx="7" cy="11" r="1.1"></circle></svg></span><span translate="no">{{ ASSISTANT_NAME }}</span></span><UiButton id="gev-chat-expand-reply" :aria-label="t('Expand conversation')" :title="t('Expand conversation')" @click="emit('chat-restore')"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"></path></svg></UiButton></header>
       <p id="gev-chat-mini-text" aria-live="polite"><template v-for="(run, index) in inlineRuns(props.view.chat.miniReply)" :key="index"><strong v-if="run.bold">{{ run.text }}</strong><template v-else>{{ run.text }}</template></template></p>
     </aside>
-    <div id="gev-chat-suggestions" :aria-label="t('Command suggestions')" :hidden="!props.view.chat.suggestions.length">
+    <div id="gev-chat-suggestions" :aria-label="t('Command suggestions')" :hidden="!props.view.chat.suggestions.length || Boolean(props.view.chat.contextChips?.length)">
       <div v-for="group in props.view.chat.suggestions" :key="group.label">
         <small>{{ group.label }}</small>
         <UiButton v-for="command in group.items" :key="command" :title="command" @click="emit('chat-suggestion', command)">{{ command }}</UiButton>

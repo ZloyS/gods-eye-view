@@ -5782,5 +5782,43 @@
   "CLICK THE GLOBE": "انقر على الكرة",
   "MOVE": "نقل",
   "Travel mode": "وسيلة التنقل",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "اتجاهات الشوارع من A إلى B، مع خطوات منعطف بمنعطف (توجيه OSM)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "اتجاهات الشوارع من A إلى B، مع خطوات منعطف بمنعطف (توجيه OSM)",
+  "{n} items": {
+    "zero": "{n} عنصر",
+    "one": "{n} عنصر",
+    "two": "{n} عنصران",
+    "few": "{n} عناصر",
+    "many": "{n} عنصرًا",
+    "other": "{n} عنصر"
+  },
+  "Tool": "أداة",
+  "Asking about {n} attached items": {
+    "zero": "السؤال عن {n} عنصر مرفق",
+    "one": "السؤال عن {n} عنصر مرفق",
+    "two": "السؤال عن {n} عنصرين مرفقين",
+    "few": "السؤال عن {n} عناصر مرفقة",
+    "many": "السؤال عن {n} عنصرًا مرفقًا",
+    "other": "السؤال عن {n} عنصر مرفق"
+  },
+  "Show the {n} on map": {
+    "zero": "عرض {n} على الخريطة",
+    "one": "عرض {n} على الخريطة",
+    "two": "عرض الـ {n} على الخريطة",
+    "few": "عرض الـ {n} على الخريطة",
+    "many": "عرض الـ {n} على الخريطة",
+    "other": "عرض الـ {n} على الخريطة"
+  },
+  "Steps · {n}": "الخطوات · {n}",
+  "Sources:": "المصادر:",
+  "Save as a run": "حفظ كتشغيل",
+  "Read {n} attached items": {
+    "zero": "قراءة {n} عنصر مرفق",
+    "one": "قراءة {n} عنصر مرفق",
+    "two": "قراءة {n} عنصرين مرفقين",
+    "few": "قراءة {n} عناصر مرفقة",
+    "many": "قراءة {n} عنصرًا مرفقًا",
+    "other": "قراءة {n} عنصر مرفق"
+  },
+  "Could not show them on the map.": "تعذّر عرضها على الخريطة.",
+  "None of them is on the map now.": "لا يظهر أيٌّ منها على الخريطة الآن."
 }

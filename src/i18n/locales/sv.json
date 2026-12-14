@@ -5254,5 +5254,27 @@
   "CLICK THE GLOBE": "KLICKA PÅ JORDGLOBEN",
   "MOVE": "FLYTTA",
   "Travel mode": "Färdsätt",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Vägbeskrivning från A till B, sväng för sväng (OSM-ruttning)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Vägbeskrivning från A till B, sväng för sväng (OSM-ruttning)",
+  "{n} items": {
+    "one": "{n} objekt",
+    "other": "{n} objekt"
+  },
+  "Tool": "Verktyg",
+  "Asking about {n} attached items": {
+    "one": "Frågar om {n} bifogat objekt",
+    "other": "Frågar om {n} bifogade objekt"
+  },
+  "Show the {n} on map": {
+    "one": "Visa {n} på kartan",
+    "other": "Visa de {n} på kartan"
+  },
+  "Steps · {n}": "Steg · {n}",
+  "Sources:": "Källor:",
+  "Save as a run": "Spara som körning",
+  "Read {n} attached items": {
+    "one": "Läste {n} bifogat objekt",
+    "other": "Läste {n} bifogade objekt"
+  },
+  "Could not show them on the map.": "Det gick inte att visa dem på kartan.",
+  "None of them is on the map now.": "Ingen av dem finns på kartan nu."
 }

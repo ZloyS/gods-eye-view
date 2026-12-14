@@ -5518,5 +5518,35 @@
   "CLICK THE GLOBE": "КЛАЦНІТЬ ПО ГЛОБУСУ",
   "MOVE": "ПЕРЕНЕСТИ",
   "Travel mode": "Спосіб пересування",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Маршрут вулицями від A до B з поворотами (маршрути OSM)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Маршрут вулицями від A до B з поворотами (маршрути OSM)",
+  "{n} items": {
+    "one": "{n} об’єкт",
+    "few": "{n} об’єкти",
+    "many": "{n} об’єктів",
+    "other": "{n} об’єкта"
+  },
+  "Tool": "Інструмент",
+  "Asking about {n} attached items": {
+    "one": "Питання про {n} вкладений об’єкт",
+    "few": "Питання про {n} вкладені об’єкти",
+    "many": "Питання про {n} вкладених об’єктів",
+    "other": "Питання про {n} вкладеного об’єкта"
+  },
+  "Show the {n} on map": {
+    "one": "Показати {n} на мапі",
+    "few": "Показати {n} на мапі",
+    "many": "Показати {n} на мапі",
+    "other": "Показати {n} на мапі"
+  },
+  "Steps · {n}": "Кроки · {n}",
+  "Sources:": "Джерела:",
+  "Save as a run": "Зберегти як запуск",
+  "Read {n} attached items": {
+    "one": "Прочитано {n} вкладений об’єкт",
+    "few": "Прочитано {n} вкладені об’єкти",
+    "many": "Прочитано {n} вкладених об’єктів",
+    "other": "Прочитано {n} вкладеного об’єкта"
+  },
+  "Could not show them on the map.": "Не вдалося показати їх на мапі.",
+  "None of them is on the map now.": "Зараз жодного з них немає на мапі."
 }

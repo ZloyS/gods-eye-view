@@ -5386,5 +5386,31 @@
   "CLICK THE GLOBE": "CLIQUEZ SUR LE GLOBE",
   "MOVE": "DÉPLACER",
   "Travel mode": "Mode de transport",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Itinéraire routier de A à B, étape par étape (itinéraire OSM)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Itinéraire routier de A à B, étape par étape (itinéraire OSM)",
+  "{n} items": {
+    "one": "{n} élément",
+    "many": "{n} éléments",
+    "other": "{n} éléments"
+  },
+  "Tool": "Outil",
+  "Asking about {n} attached items": {
+    "one": "Question sur {n} élément joint",
+    "many": "Question sur {n} éléments joints",
+    "other": "Question sur {n} éléments joints"
+  },
+  "Show the {n} on map": {
+    "one": "Montrer {n} sur la carte",
+    "many": "Montrer les {n} sur la carte",
+    "other": "Montrer les {n} sur la carte"
+  },
+  "Steps · {n}": "Étapes · {n}",
+  "Sources:": "Sources :",
+  "Save as a run": "Enregistrer comme exécution",
+  "Read {n} attached items": {
+    "one": "{n} élément joint lu",
+    "many": "{n} éléments joints lus",
+    "other": "{n} éléments joints lus"
+  },
+  "Could not show them on the map.": "Impossible de les montrer sur la carte.",
+  "None of them is on the map now.": "Aucun n’est sur la carte pour l’instant."
 }

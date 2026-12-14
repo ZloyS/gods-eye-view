@@ -5386,5 +5386,31 @@
   "CLICK THE GLOBE": "CLIQUE NO GLOBO",
   "MOVE": "MOVER",
   "Travel mode": "Meio de transporte",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Rota por ruas de A a B, curva a curva (rotas OSM)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Rota por ruas de A a B, curva a curva (rotas OSM)",
+  "{n} items": {
+    "one": "{n} elemento",
+    "many": "{n} elementos",
+    "other": "{n} elementos"
+  },
+  "Tool": "Ferramenta",
+  "Asking about {n} attached items": {
+    "one": "Perguntando sobre {n} item anexado",
+    "many": "Perguntando sobre {n} itens anexados",
+    "other": "Perguntando sobre {n} itens anexados"
+  },
+  "Show the {n} on map": {
+    "one": "Mostrar {n} no mapa",
+    "many": "Mostrar os {n} no mapa",
+    "other": "Mostrar os {n} no mapa"
+  },
+  "Steps · {n}": "Etapas · {n}",
+  "Sources:": "Fontes:",
+  "Save as a run": "Salvar como execução",
+  "Read {n} attached items": {
+    "one": "{n} item anexado lido",
+    "many": "{n} itens anexados lidos",
+    "other": "{n} itens anexados lidos"
+  },
+  "Could not show them on the map.": "Não foi possível mostrá-los no mapa.",
+  "None of them is on the map now.": "Nenhum deles está no mapa agora."
 }

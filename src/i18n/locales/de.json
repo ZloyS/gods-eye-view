@@ -5254,5 +5254,27 @@
   "CLICK THE GLOBE": "AUF DEN GLOBUS KLICKEN",
   "MOVE": "VERSCHIEBEN",
   "Travel mode": "Verkehrsmittel",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Straßenroute von A nach B mit Abbiegehinweisen (OSM-Routing)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Straßenroute von A nach B mit Abbiegehinweisen (OSM-Routing)",
+  "{n} items": {
+    "one": "{n} Objekt",
+    "other": "{n} Objekte"
+  },
+  "Tool": "Werkzeug",
+  "Asking about {n} attached items": {
+    "one": "Frage zu {n} angehängtem Element",
+    "other": "Frage zu {n} angehängten Elementen"
+  },
+  "Show the {n} on map": {
+    "one": "{n} auf der Karte zeigen",
+    "other": "Die {n} auf der Karte zeigen"
+  },
+  "Steps · {n}": "Schritte · {n}",
+  "Sources:": "Quellen:",
+  "Save as a run": "Als Lauf speichern",
+  "Read {n} attached items": {
+    "one": "{n} angehängtes Element gelesen",
+    "other": "{n} angehängte Elemente gelesen"
+  },
+  "Could not show them on the map.": "Sie konnten nicht auf der Karte gezeigt werden.",
+  "None of them is on the map now.": "Keines davon ist gerade auf der Karte."
 }

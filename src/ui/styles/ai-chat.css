@@ -1718,3 +1718,138 @@
 html[dir='rtl'] .gev-panel-layout [data-layout-undock] svg {
   transform: scaleX(-1);
 }
+
+/* An answer about attached things (chat-attach): its text and, in the same
+   bubble below it, the folded Steps with their time, the Sources line, and
+   Show on map and Save as a run. */
+.gev-chat-message[data-answer] > span {
+  border-radius: 0.6rem 0.6rem 0 0;
+  padding-bottom: 0.4rem;
+}
+.gev-chat-answer {
+  grid-column: 2;
+  min-width: 0;
+  margin-top: -0.45rem;
+  padding: 0.25rem 0.8rem 0.75rem;
+  border-radius: 0 0 0.6rem 0.6rem;
+  background: #ffffff05;
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.gev-chat-steps {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.4rem;
+  background: #020a1059;
+}
+.gev-chat-steps > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  list-style: none;
+  cursor: pointer;
+  color: rgba(199, 214, 222, 0.7);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.gev-chat-steps > summary::-webkit-details-marker {
+  display: none;
+}
+#gev-chat-panel .gev-chat-steps-open {
+  font-size: 13px;
+  color: var(--accent);
+  transition: transform 120ms ease;
+}
+#gev-chat-panel .gev-chat-steps[open] .gev-chat-steps-open {
+  transform: rotate(90deg);
+}
+html[dir='rtl']
+  #gev-chat-panel
+  .gev-chat-steps:not([open])
+  .gev-chat-steps-open {
+  transform: scaleX(-1);
+}
+.gev-chat-steps-time {
+  margin-inline-start: auto;
+  letter-spacing: 0.08em;
+}
+.gev-chat-steps > summary:hover,
+.gev-chat-steps > summary:focus-visible {
+  color: var(--accent);
+}
+.gev-chat-steps ol {
+  margin: 0;
+  padding: 0 0.8rem 0.55rem 2rem;
+  color: rgba(225, 236, 242, 0.72);
+  font-size: 0.7rem;
+}
+.gev-chat-steps li[data-status='failed'] {
+  color: var(--warning, #ffb020);
+}
+.gev-chat-sources {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+.gev-chat-sources a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.gev-chat-sources a:hover,
+.gev-chat-sources a:focus-visible {
+  text-decoration: underline;
+}
+.gev-chat-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#gev-chat-panel .gev-chat-answer-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #36dcff59;
+  border-radius: 0.3rem;
+  background: #36dcff0d;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+#gev-chat-panel .gev-chat-answer-action:hover,
+#gev-chat-panel .gev-chat-answer-action:focus-visible {
+  background: #36dcff1f;
+  border-color: var(--accent);
+}
+#gev-chat-panel .gev-chat-answer-action .ui-icon {
+  font-size: 13px;
+}
+/* What questions are asked about: a chip with its icon; pressing it removes it. */
+#gev-chat-attachments .chat-context-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.5rem;
+  font-size: 0.72rem;
+}
+#gev-chat-attachments .chat-context-chip .ui-icon {
+  flex: none;
+  font-size: 14px;
+}
+.chat-context-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#gev-chat-attachments .chat-context-chip:hover,
+#gev-chat-attachments .chat-context-chip:focus-visible {
+  border-color: var(--accent);
+}

@@ -278,6 +278,8 @@ export function createVoiceCommands({
         session,
         dataManager,
         onOpen: () => panelMount?.panel.close(),
+        // An answer's Show on map, run as the app runs any action.
+        runAction: (name, args) => runner(name, args),
       })
     : null;
   chat?.restorePresentation(presentation);

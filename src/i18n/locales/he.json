@@ -5386,5 +5386,31 @@
   "CLICK THE GLOBE": "לחצו על הגלובוס",
   "MOVE": "הזזה",
   "Travel mode": "אמצעי תחבורה",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "הוראות נסיעה ברחובות מ-A ל-B, פנייה אחר פנייה (ניתוב OSM)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "הוראות נסיעה ברחובות מ-A ל-B, פנייה אחר פנייה (ניתוב OSM)",
+  "{n} items": {
+    "one": "פריט {n}",
+    "two": "{n} פריטים",
+    "other": "{n} פריטים"
+  },
+  "Tool": "כלי",
+  "Asking about {n} attached items": {
+    "one": "שואלים על {n} פריט מצורף",
+    "two": "שואלים על {n} פריטים מצורפים",
+    "other": "שואלים על {n} פריטים מצורפים"
+  },
+  "Show the {n} on map": {
+    "one": "הצגת {n} על המפה",
+    "two": "הצגת ה־{n} על המפה",
+    "other": "הצגת ה־{n} על המפה"
+  },
+  "Steps · {n}": "שלבים · {n}",
+  "Sources:": "מקורות:",
+  "Save as a run": "שמירה כהרצה",
+  "Read {n} attached items": {
+    "one": "נקרא {n} פריט מצורף",
+    "two": "נקראו {n} פריטים מצורפים",
+    "other": "נקראו {n} פריטים מצורפים"
+  },
+  "Could not show them on the map.": "לא ניתן היה להציג אותם על המפה.",
+  "None of them is on the map now.": "אף אחד מהם לא נמצא כעת על המפה."
 }

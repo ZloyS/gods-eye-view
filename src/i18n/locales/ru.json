@@ -5518,5 +5518,35 @@
   "CLICK THE GLOBE": "ЩЁЛКНИТЕ ПО ГЛОБУСУ",
   "MOVE": "ПЕРЕНЕСТИ",
   "Travel mode": "Способ передвижения",
-  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Маршрут по улицам от A до B с поворотами (маршруты OSM)"
+  "Street directions from A to B, with turn-by-turn steps (OSM routing)": "Маршрут по улицам от A до B с поворотами (маршруты OSM)",
+  "{n} items": {
+    "one": "{n} объект",
+    "few": "{n} объекта",
+    "many": "{n} объектов",
+    "other": "{n} объекта"
+  },
+  "Tool": "Инструмент",
+  "Asking about {n} attached items": {
+    "one": "Вопрос о {n} вложенном объекте",
+    "few": "Вопрос о {n} вложенных объектах",
+    "many": "Вопрос о {n} вложенных объектах",
+    "other": "Вопрос о {n} вложенных объектах"
+  },
+  "Show the {n} on map": {
+    "one": "Показать {n} на карте",
+    "few": "Показать {n} на карте",
+    "many": "Показать {n} на карте",
+    "other": "Показать {n} на карте"
+  },
+  "Steps · {n}": "Шаги · {n}",
+  "Sources:": "Источники:",
+  "Save as a run": "Сохранить как запуск",
+  "Read {n} attached items": {
+    "one": "Прочитан {n} вложенный объект",
+    "few": "Прочитано {n} вложенных объекта",
+    "many": "Прочитано {n} вложенных объектов",
+    "other": "Прочитано {n} вложенного объекта"
+  },
+  "Could not show them on the map.": "Не удалось показать их на карте.",
+  "None of them is on the map now.": "Сейчас ни одного из них нет на карте."
 }
