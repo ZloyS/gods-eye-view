@@ -9,8 +9,8 @@ import { remapSnapshotIds } from './keepRemap.js';
  * likes, and hands it back to `restore()` on the next visit.
  *
  * What a snapshot holds: the shapes the person drew, the files they
- * imported (their bytes come from `fileBytes(id)`), their area groups, and
- * their ended runs. Marks a workflow draws are not the person's and are not
+ * imported (their bytes come from `fileBytes(id)`, and how one over the
+ * limits was fitted), their area groups, and their ended runs. Marks a workflow draws are not the person's and are not
  * kept.
  */
 const VERSION = 1;
@@ -225,11 +225,13 @@ export function installKeepHost({
       savedAt: Date.now(),
       shapes,
       unkept,
-      files: files().map(({ id, name, color, visible }) => ({
+      files: files().map(({ id, name, color, visible, fit }) => ({
         id,
         name,
         color,
         visible: Boolean(visible),
+        // How a file over the limits was fitted, so it comes back the same.
+        ...(fit ? { fit } : {}),
       })),
       groups: {
         folders: areas.folders.map(({ id, name }) => ({ id, name })),
@@ -339,6 +341,7 @@ export function installKeepHost({
               id: file.id,
               color: file.color,
               visible: file.visible !== false,
+              ...(isObject(file.fit) ? { fit: file.fit } : {}),
             },
           ],
         });

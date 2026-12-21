@@ -160,3 +160,18 @@ test('a Shapefile picked as parts keeps one file of bytes a reload can import', 
   const head = new Uint8Array(await kept.slice(0, 4).arrayBuffer());
   assert.deepEqual([...head], [0x50, 0x4b, 0x03, 0x04], 'its parts zipped');
 });
+
+test('a restored file is fitted as it was before the reload, without asking again', async () => {
+  const t = setup();
+  await t.tool.importFiles([file('counties.zip')], {
+    restore: [
+      {
+        id: 'import-2',
+        color: '#123456',
+        visible: true,
+        fit: { simplify: 263.4 },
+      },
+    ],
+  });
+  assert.deepEqual(t.loads[0].fit, { simplify: 263.4 });
+});

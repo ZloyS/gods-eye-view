@@ -5284,5 +5284,19 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "只能导入 GeoJSON、KML、KMZ、GPX 和 Shapefile 文件。",
   "That zip holds no KML document or Shapefile.": "该 zip 中既没有 KML 文档，也没有 Shapefile。",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "在地球上显示自己的 GeoJSON、KML、KMZ、GPX 或 Shapefile 文件（也可直接拖放到地球上）。文件内容仅保留在本设备上；叠加层可能出现在随语音分享的地图截图中。",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "选择 GeoJSON、KML、KMZ、GPX 或 Shapefile 文件"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "选择 GeoJSON、KML、KMZ、GPX 或 Shapefile 文件",
+  "OVER THE LIMIT": "超出上限",
+  "simplified ~{distance}": "已简化 约{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "other": "{name} 有 {count} 个形状。最多可显示 {limit} 个形状。"
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "other": "{name} 有 {count} 个形状，共 {points} 个点。最多可显示 {limit} 个点。"
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "other": "简化以适配 · 全部 {count} 个形状，细节减少约 {distance}"
+  },
+  "Load the first {count} shapes": {
+    "other": "加载前 {count} 个形状"
+  }
 }

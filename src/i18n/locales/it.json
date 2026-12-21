@@ -5644,5 +5644,27 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "Si possono importare solo file GeoJSON, KML, KMZ, GPX e Shapefile.",
   "That zip holds no KML document or Shapefile.": "Quello zip non contiene alcun documento KML né Shapefile.",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "Mostra sul globo i tuoi file GeoJSON, KML, KMZ, GPX o Shapefile (o trascinali sopra). I dati dei file restano su questo dispositivo; gli overlay possono comparire negli screenshot della mappa condivisi con la voce.",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Scegli file GeoJSON, KML, KMZ, GPX o Shapefile"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Scegli file GeoJSON, KML, KMZ, GPX o Shapefile",
+  "OVER THE LIMIT": "OLTRE IL LIMITE",
+  "simplified ~{distance}": "semplificato ~{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "one": "{name} ha {count} forma. Si possono mostrare fino a {limit} forme.",
+    "many": "{name} ha {count} forme. Si possono mostrare fino a {limit} forme.",
+    "other": "{name} ha {count} forme. Si possono mostrare fino a {limit} forme."
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "one": "{name} ha {count} forma con {points} punti. Si possono mostrare fino a {limit} punti.",
+    "many": "{name} ha {count} forme con {points} punti. Si possono mostrare fino a {limit} punti.",
+    "other": "{name} ha {count} forme con {points} punti. Si possono mostrare fino a {limit} punti."
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "one": "Semplifica per rientrare · {count} forma, circa {distance} di dettaglio in meno",
+    "many": "Semplifica per rientrare · tutte le {count} forme, circa {distance} di dettaglio in meno",
+    "other": "Semplifica per rientrare · tutte le {count} forme, circa {distance} di dettaglio in meno"
+  },
+  "Load the first {count} shapes": {
+    "one": "Carica la prima forma ({count})",
+    "many": "Carica le prime {count} forme",
+    "other": "Carica le prime {count} forme"
+  }
 }

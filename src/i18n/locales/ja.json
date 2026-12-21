@@ -5284,5 +5284,19 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "インポートできるのはGeoJSON、KML、KMZ、GPX、Shapefileファイルのみです。",
   "That zip holds no KML document or Shapefile.": "このzipにはKMLドキュメントもShapefileも含まれていません。",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "手元のGeoJSON、KML、KMZ、GPX、Shapefileファイルを地球上に表示します（地球にドロップすることもできます）。ファイルのデータはこのデバイスから出ません。オーバーレイは、音声アシスタントと共有される地図のスクリーンショットに写る場合があります。",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "GeoJSON、KML、KMZ、GPX、Shapefileファイルを選択"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "GeoJSON、KML、KMZ、GPX、Shapefileファイルを選択",
+  "OVER THE LIMIT": "上限超過",
+  "simplified ~{distance}": "簡略化 約{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "other": "{name}には{count}個の図形があります。表示できるのは{limit}個までです。"
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "other": "{name}には{count}個の図形と{points}個の点があります。表示できる点は{limit}個までです。"
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "other": "収まるように簡略化 · 全{count}個の図形、詳細を約{distance}落とす"
+  },
+  "Load the first {count} shapes": {
+    "other": "最初の{count}個の図形を読み込む"
+  }
 }

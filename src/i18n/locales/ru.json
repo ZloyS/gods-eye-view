@@ -5824,5 +5824,31 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "Импортировать можно только файлы GeoJSON, KML, KMZ, GPX и Shapefile.",
   "That zip holds no KML document or Shapefile.": "В этом zip нет ни документа KML, ни Shapefile.",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "Показать на глобусе свои файлы GeoJSON, KML, KMZ, GPX или Shapefile (или перетащите их на глобус). Содержимое файлов остаётся на этом устройстве; наложения могут попасть в снимки карты, которые передаются голосовому ассистенту.",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Выберите файлы GeoJSON, KML, KMZ, GPX или Shapefile"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Выберите файлы GeoJSON, KML, KMZ, GPX или Shapefile",
+  "OVER THE LIMIT": "СВЕРХ ЛИМИТА",
+  "simplified ~{distance}": "упрощено ~{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "one": "В {name} {count} фигура. Показать можно до {limit} фигур.",
+    "few": "В {name} {count} фигуры. Показать можно до {limit} фигур.",
+    "many": "В {name} {count} фигур. Показать можно до {limit} фигур.",
+    "other": "В {name} {count} фигуры. Показать можно до {limit} фигур."
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "one": "В {name} {count} фигура с {points} точками. Показать можно до {limit} точек.",
+    "few": "В {name} {count} фигуры с {points} точками. Показать можно до {limit} точек.",
+    "many": "В {name} {count} фигур с {points} точками. Показать можно до {limit} точек.",
+    "other": "В {name} {count} фигуры с {points} точками. Показать можно до {limit} точек."
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "one": "Упростить до лимита · {count} фигура, примерно на {distance} меньше деталей",
+    "few": "Упростить до лимита · все {count} фигуры, примерно на {distance} меньше деталей",
+    "many": "Упростить до лимита · все {count} фигур, примерно на {distance} меньше деталей",
+    "other": "Упростить до лимита · все {count} фигуры, примерно на {distance} меньше деталей"
+  },
+  "Load the first {count} shapes": {
+    "one": "Загрузить первую {count} фигуру",
+    "few": "Загрузить первые {count} фигуры",
+    "many": "Загрузить первые {count} фигур",
+    "other": "Загрузить первые {count} фигуры"
+  }
 }

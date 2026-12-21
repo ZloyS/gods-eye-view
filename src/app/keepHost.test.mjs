@@ -817,3 +817,30 @@ test("onChange hears of a live run's readout changing after it succeeded, not of
     shownDayId: 'd2',
   });
 });
+
+test('a file fitted to the limit is kept with its fit and comes back simplified', async (t) => {
+  const fitted = async (f, opts) => ({
+    ...(await fakeLoad(f, opts)),
+    fit: opts.fit ?? { simplify: 263.4 },
+    simplified: 270,
+  });
+  const loads = [];
+  const a = page(t, { load: fitted });
+  const given = { name: 'counties.zip', size: 10 };
+  const [out] = await a.geoImport.importFiles([given]);
+  const snap = JSON.parse(JSON.stringify(a.keep.snapshot()));
+  assert.deepEqual(snap.files[0].fit, { simplify: 263.4 });
+
+  const b = page(t, {
+    load: (f, opts) => {
+      loads.push(opts);
+      return fitted(f, opts);
+    },
+  });
+  const result = await b.keep.restore(snap, {
+    fileBytes: (id) => (id === out.id ? given : null),
+  });
+  assert.equal(result.files, 1);
+  assert.deepEqual(loads[0].fit, { simplify: 263.4 });
+  assert.equal(b.geoImport.list()[0].fit.simplify, 263.4);
+});

@@ -5464,5 +5464,23 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "Nur GeoJSON-, KML-, KMZ-, GPX- und Shapefile-Dateien können importiert werden.",
   "That zip holds no KML document or Shapefile.": "Dieses ZIP enthält weder ein KML-Dokument noch ein Shapefile.",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "Eigene GeoJSON-, KML-, KMZ-, GPX- oder Shapefile-Dateien auf dem Globus zeigen (oder auf ihn ziehen). Die Dateien bleiben auf diesem Gerät; Overlays können in Kartenscreenshots erscheinen, die mit der Sprachsteuerung geteilt werden.",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "GeoJSON-, KML-, KMZ-, GPX- oder Shapefile-Dateien wählen"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "GeoJSON-, KML-, KMZ-, GPX- oder Shapefile-Dateien wählen",
+  "OVER THE LIMIT": "ÜBER DEM LIMIT",
+  "simplified ~{distance}": "vereinfacht ~{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "one": "{name} hat {count} Form. Bis zu {limit} Formen können angezeigt werden.",
+    "other": "{name} hat {count} Formen. Bis zu {limit} Formen können angezeigt werden."
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "one": "{name} hat {count} Form mit {points} Punkten. Bis zu {limit} Punkte können angezeigt werden.",
+    "other": "{name} hat {count} Formen mit {points} Punkten. Bis zu {limit} Punkte können angezeigt werden."
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "one": "Passend vereinfachen · {count} Form, etwa {distance} weniger Detail",
+    "other": "Passend vereinfachen · alle {count} Formen, etwa {distance} weniger Detail"
+  },
+  "Load the first {count} shapes": {
+    "one": "Erste {count} Form laden",
+    "other": "Die ersten {count} Formen laden"
+  }
 }

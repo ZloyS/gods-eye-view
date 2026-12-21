@@ -5644,5 +5644,27 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "Seuls les fichiers GeoJSON, KML, KMZ, GPX et Shapefile peuvent être importés.",
   "That zip holds no KML document or Shapefile.": "Ce zip ne contient aucun document KML ni Shapefile.",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "Affichez vos propres fichiers GeoJSON, KML, KMZ, GPX ou Shapefile sur le globe (ou déposez-les dessus). Les fichiers restent sur cet appareil ; les surcouches peuvent apparaître dans les captures de carte partagées avec la voix.",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Choisir des fichiers GeoJSON, KML, KMZ, GPX ou Shapefile"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Choisir des fichiers GeoJSON, KML, KMZ, GPX ou Shapefile",
+  "OVER THE LIMIT": "AU-DELÀ DE LA LIMITE",
+  "simplified ~{distance}": "simplifié ~{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "one": "{name} contient {count} forme. Jusqu’à {limit} formes peuvent être affichées.",
+    "many": "{name} contient {count} formes. Jusqu’à {limit} formes peuvent être affichées.",
+    "other": "{name} contient {count} formes. Jusqu’à {limit} formes peuvent être affichées."
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "one": "{name} contient {count} forme de {points} points. Jusqu’à {limit} points peuvent être affichés.",
+    "many": "{name} contient {count} formes de {points} points. Jusqu’à {limit} points peuvent être affichés.",
+    "other": "{name} contient {count} formes de {points} points. Jusqu’à {limit} points peuvent être affichés."
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "one": "Simplifier pour tenir · {count} forme, environ {distance} de détail en moins",
+    "many": "Simplifier pour tenir · les {count} formes, environ {distance} de détail en moins",
+    "other": "Simplifier pour tenir · les {count} formes, environ {distance} de détail en moins"
+  },
+  "Load the first {count} shapes": {
+    "one": "Charger la première forme ({count})",
+    "many": "Charger les {count} premières formes",
+    "other": "Charger les {count} premières formes"
+  }
 }

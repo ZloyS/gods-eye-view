@@ -783,3 +783,17 @@ test('the new group’s name field keeps Escape and Enter to itself, and waits f
   assert.equal(enter.defaultPrevented, true);
   assert.deepEqual(seen, ['Enter'], 'only the composing Enter reached the page');
 });
+
+test('a simplified file is marked on its group', async (t) => {
+  const { display } = mount(t);
+  display.publishGeoImport({
+    rows: [],
+    hint: '',
+    files: [{ ...importFile('import-1', 2), simplified: 270 }],
+  });
+  await settle();
+  assert.equal(
+    $('[data-area-group="import-1"] [data-area-group-note]').textContent.trim(),
+    'simplified ~270 m',
+  );
+});

@@ -5644,5 +5644,27 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "Solo se pueden importar archivos GeoJSON, KML, KMZ, GPX y Shapefile.",
   "That zip holds no KML document or Shapefile.": "Ese zip no contiene ningún documento KML ni Shapefile.",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "Muestra en el globo tus propios archivos GeoJSON, KML, KMZ, GPX o Shapefile (o suéltalos sobre él). Los archivos no salen de este dispositivo; las capas pueden aparecer en capturas del mapa compartidas con la voz.",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Elige archivos GeoJSON, KML, KMZ, GPX o Shapefile"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "Elige archivos GeoJSON, KML, KMZ, GPX o Shapefile",
+  "OVER THE LIMIT": "SUPERA EL LÍMITE",
+  "simplified ~{distance}": "simplificado ~{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "one": "{name} tiene {count} forma. Se pueden mostrar hasta {limit} formas.",
+    "many": "{name} tiene {count} formas. Se pueden mostrar hasta {limit} formas.",
+    "other": "{name} tiene {count} formas. Se pueden mostrar hasta {limit} formas."
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "one": "{name} tiene {count} forma con {points} puntos. Se pueden mostrar hasta {limit} puntos.",
+    "many": "{name} tiene {count} formas con {points} puntos. Se pueden mostrar hasta {limit} puntos.",
+    "other": "{name} tiene {count} formas con {points} puntos. Se pueden mostrar hasta {limit} puntos."
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "one": "Simplificar para que quepa · {count} forma, unos {distance} menos de detalle",
+    "many": "Simplificar para que quepa · las {count} formas, unos {distance} menos de detalle",
+    "other": "Simplificar para que quepa · las {count} formas, unos {distance} menos de detalle"
+  },
+  "Load the first {count} shapes": {
+    "one": "Cargar la primera forma ({count})",
+    "many": "Cargar las primeras {count} formas",
+    "other": "Cargar las primeras {count} formas"
+  }
 }

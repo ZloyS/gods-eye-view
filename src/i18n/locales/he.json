@@ -5644,5 +5644,27 @@
   "Only GeoJSON, KML, KMZ, GPX and Shapefile files can be imported.": "ניתן לייבא רק קבצי GeoJSON, KML, KMZ, GPX ו-Shapefile.",
   "That zip holds no KML document or Shapefile.": "ב-zip הזה אין מסמך KML או Shapefile.",
   "Show your own GeoJSON, KML, KMZ, GPX or Shapefile files on the globe (or drop them onto it). File bytes stay on this device; overlays can appear in map screenshots shared with voice.": "הצגת קבצי GeoJSON, KML, KMZ, GPX או Shapefile משלך על הגלובוס (או גרירתם אליו). תוכן הקבצים נשאר במכשיר הזה; שכבות-על עשויות להופיע בצילומי מסך המשותפים עם הקול.",
-  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "בחירת קבצי GeoJSON, KML, KMZ, GPX או Shapefile"
+  "Choose GeoJSON, KML, KMZ, GPX or Shapefile files": "בחירת קבצי GeoJSON, KML, KMZ, GPX או Shapefile",
+  "OVER THE LIMIT": "מעל המגבלה",
+  "simplified ~{distance}": "מפושט ~{distance}",
+  "{name} has {count} shapes. Up to {limit} shapes can be shown.": {
+    "one": "ב-{name} יש צורה {count}. אפשר להציג עד {limit} צורות.",
+    "two": "ב-{name} יש {count} צורות. אפשר להציג עד {limit} צורות.",
+    "other": "ב-{name} יש {count} צורות. אפשר להציג עד {limit} צורות."
+  },
+  "{name} has {count} shapes with {points} points. Up to {limit} points can be shown.": {
+    "one": "ב-{name} יש צורה {count} עם {points} נקודות. אפשר להציג עד {limit} נקודות.",
+    "two": "ב-{name} יש {count} צורות עם {points} נקודות. אפשר להציג עד {limit} נקודות.",
+    "other": "ב-{name} יש {count} צורות עם {points} נקודות. אפשר להציג עד {limit} נקודות."
+  },
+  "Simplify to fit · all {count} shapes, about {distance} less detail": {
+    "one": "פישוט כדי להתאים · צורה {count}, בערך {distance} פחות פירוט",
+    "two": "פישוט כדי להתאים · כל {count} הצורות, בערך {distance} פחות פירוט",
+    "other": "פישוט כדי להתאים · כל {count} הצורות, בערך {distance} פחות פירוט"
+  },
+  "Load the first {count} shapes": {
+    "one": "טעינת הצורה הראשונה ({count})",
+    "two": "טעינת {count} הצורות הראשונות",
+    "other": "טעינת {count} הצורות הראשונות"
+  }
 }
