@@ -2,4 +2,4 @@
   Context card, with the item it is on (`addContextCardSection` in
   `ui/context/card`). `workflows.forSelected()` lists the workflows that fit
   the selected item and `workflows.openSetup(id)` opens one's Setup on it.
-  A "Run anyway" prompt now goes when Setup moves to another place.
+  A "Run anyway" prompt now goes when Setup moves to another place (#2346).
